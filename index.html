@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali Office Desktop</title>
+  <title>Ali Office — خانه</title>
   <style>
     :root {
       --accent: #185abd;
@@ -11,24 +11,17 @@
       --accent-soft: #e8f1fc;
       --bg-app: #f3f2f1;
       --bg-ribbon: #ffffff;
-      --bg-workspace: #e6e6e6;
-      --bg-panel: #f8f9fa;
+      --bg-workspace: #f5f6f8;
       --border: #d1d5db;
       --border-light: #e5e7eb;
       --text: #1f2937;
       --text-muted: #6b7280;
-    }
 
-    body[data-app="excel"] {
-      --accent: #107c41;
-      --accent-hover: #0d6636;
-      --accent-soft: #e6f4ec;
-    }
-
-    body[data-app="slides"] {
-      --accent: #c43e1c;
-      --accent-hover: #a53316;
-      --accent-soft: #fcebe6;
+      --c-word: #185abd;
+      --c-excel: #107c41;
+      --c-slides: #c43e1c;
+      --c-pdf: #b91c1c;
+      --c-tools: #0f766e;
     }
 
     * {
@@ -54,53 +47,42 @@
       width: 100vw;
     }
 
-    /* 1. Title Bar */
+    /* Title Bar */
     .titlebar {
-      height: 36px;
+      height: 38px;
       background: var(--accent);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 10px;
+      padding: 0 14px;
       user-select: none;
-      gap: 10px;
+      flex-shrink: 0;
     }
 
-    .qat {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
     }
-
-    .qat button {
-      background: transparent;
-      border: none;
-      color: #fff;
-      width: 26px;
-      height: 26px;
+    .brand-badge {
+      width: 22px;
+      height: 22px;
       border-radius: 4px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .qat button:hover { background: rgba(255,255,255,0.18); }
-
-    .doc-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .app-switcher {
-      display: flex;
+      background: #fff;
+      color: var(--accent);
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
     }
 
-    .app-switcher button {
-      border: 1px solid rgba(255,255,255,0.28);
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-actions button {
+      border: 1px solid rgba(255,255,255,0.32);
       background: rgba(255,255,255,0.12);
       color: #fff;
       padding: 3px 10px;
@@ -109,458 +91,204 @@
       font-size: 11.5px;
       font-weight: 600;
     }
-    .app-switcher button.active {
-      background: #fff;
-      color: var(--accent);
-    }
+    .top-actions button:hover { background: rgba(255,255,255,0.22); }
 
-    /* 2. Ribbon Tabs */
-    .ribbon-tabs {
-      height: 30px;
+    /* 5 Main Tabs Bar */
+    .nav-tabs {
+      height: 36px;
       background: var(--bg-app);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: flex-end;
-      padding: 0 8px;
-      gap: 2px;
+      padding: 0 12px;
+      gap: 4px;
       user-select: none;
+      flex-shrink: 0;
+      overflow-x: auto;
     }
 
-    .ribbon-tab {
+    .nav-tab {
       border: none;
       background: transparent;
       color: var(--text);
-      padding: 5px 12px;
+      padding: 6px 16px;
       font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
+      text-decoration: none;
       border-top-left-radius: 4px;
       border-top-right-radius: 4px;
-      position: relative;
-    }
-    .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
-    .ribbon-tab.active {
-      background: var(--bg-ribbon);
-      color: var(--accent);
-      font-weight: 600;
-      border: 1px solid var(--border);
-      border-bottom: 1px solid var(--bg-ribbon);
-      margin-bottom: -1px;
-    }
-    .ribbon-tab.file-tab {
-      background: var(--accent);
-      color: #fff;
-      margin-inline-end: 6px;
-      margin-bottom: 2px;
-      border-radius: 3px;
-      padding: 4px 14px;
-    }
-    .ribbon-tab.file-tab:hover { background: var(--accent-hover); }
-
-    /* 3. Ribbon Toolbar */
-    .ribbon-panel {
-      height: 82px;
-      background: var(--bg-ribbon);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: stretch;
-      padding: 4px 10px;
-      gap: 8px;
-      overflow-x: auto;
-      flex-shrink: 0;
-    }
-
-    .r-group {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border-inline-end: 1px solid var(--border-light);
-      padding-inline-end: 10px;
-      min-width: fit-content;
-    }
-    .r-group:last-child { border-inline-end: none; }
-
-    .r-items {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex: 1;
-    }
-
-    .r-col {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .r-row {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .r-label {
-      text-align: center;
-      font-size: 10px;
-      color: var(--text-muted);
-      padding-top: 2px;
-    }
-
-    .r-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      border-radius: 3px;
-      padding: 3px 6px;
-      cursor: pointer;
-      font-size: 12px;
-      min-height: 24px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
+      gap: 6px;
       white-space: nowrap;
     }
-    .r-btn:hover {
-      background: var(--accent-soft);
-      border-color: rgba(0,0,0,0.08);
-    }
-    .r-btn.big {
-      flex-direction: column;
-      height: 54px;
-      min-width: 48px;
-      padding: 4px 8px;
-      font-size: 11px;
-    }
-    .r-btn.big .ico { font-size: 18px; line-height: 1; }
-
-    .r-select, .r-input {
-      height: 24px;
+    .nav-tab:hover { background: rgba(0,0,0,0.05); }
+    .nav-tab.active {
+      background: var(--bg-workspace);
+      color: var(--accent);
+      font-weight: 700;
       border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0 5px;
-      font-size: 12px;
-      background: #fff;
-      color: var(--text);
-    }
-    .r-color {
-      width: 24px;
-      height: 22px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 1px;
-      cursor: pointer;
-      background: #fff;
+      border-bottom: 1px solid var(--bg-workspace);
+      margin-bottom: -1px;
     }
 
-    /* 4. Main Workspace */
+    /* Main Workspace */
     .workspace {
       flex: 1;
-      overflow: hidden;
-      display: flex;
-      position: relative;
-      background: var(--bg-workspace);
-    }
-
-    .view {
-      display: none;
-      width: 100%;
-      height: 100%;
-      flex-direction: column;
-    }
-    .view.active { display: flex; }
-
-    /* ---------- WORD ---------- */
-    .ruler {
-      height: 22px;
-      background: #f5f5f5;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      font-size: 10px;
-      color: #6b7280;
-      user-select: none;
-      flex-shrink: 0;
-    }
-    .ruler-track {
-      width: 794px;
-      max-width: 96%;
-      display: flex;
-      justify-content: space-between;
-      border-inline: 1px solid #cbd5e1;
-      background: #fff;
-      height: 14px;
-      padding: 0 6px;
-      font-size: 9px;
-      line-height: 14px;
-    }
-
-    .word-scroll {
-      flex: 1;
-      overflow: auto;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .word-page {
-      width: 794px;
-      min-height: 1080px;
-      background: #fff;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
-      padding: 64px 72px;
-      outline: none;
-      line-height: 1.65;
-      font-size: 14px;
-      color: #111827;
-      transform-origin: top center;
-    }
-    .word-page h1 { font-size: 22px; margin-bottom: 10px; color: #185abd; }
-    .word-page p { margin-bottom: 10px; }
-    .word-page table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-    .word-page td, .word-page th { border: 1px solid #9ca3af; padding: 6px 8px; }
-
-    /* ---------- EXCEL ---------- */
-    .formula-bar {
-      height: 30px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      padding: 0 6px;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .cell-ref {
-      width: 68px;
-      height: 22px;
-      border: 1px solid var(--border);
-      text-align: center;
-      font-weight: 600;
-      font-size: 12px;
-      line-height: 20px;
-      background: #f9fafb;
-    }
-    .fx-label {
-      font-style: italic;
-      font-weight: 700;
-      color: #4b5563;
-      padding: 0 6px;
-      border-inline: 1px solid var(--border-light);
-    }
-    .fx-input {
-      flex: 1;
-      height: 22px;
-      border: 1px solid var(--border);
-      padding: 0 6px;
-      font-size: 12.5px;
-      outline: none;
-    }
-
-    .excel-grid-wrap {
-      flex: 1;
-      overflow: auto;
-      background: #fff;
-    }
-    .excel-table {
-      border-collapse: collapse;
-      table-layout: fixed;
-      transform-origin: top left;
-    }
-    .excel-table th {
-      background: #f3f4f6;
-      border: 1px solid #d1d5db;
-      font-weight: 600;
-      font-size: 11.5px;
-      color: #374151;
-      height: 24px;
-      min-width: 92px;
-      text-align: center;
-      user-select: none;
-    }
-    .excel-table th.row-hdr {
-      min-width: 40px;
-      width: 40px;
-    }
-    .excel-table td {
-      border: 1px solid #e5e7eb;
-      height: 24px;
-      padding: 0 5px;
-      font-size: 12px;
-      outline: none;
-      white-space: nowrap;
-      overflow: hidden;
-      cursor: cell;
-    }
-    .excel-table td.selected {
-      outline: 2px solid var(--accent);
-      outline-offset: -2px;
-      background: #f0fdf4;
-    }
-
-    .sheet-bar {
-      height: 28px;
-      background: #f3f2f1;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      padding: 0 8px;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .sheet-tab {
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 3px 12px;
-      font-size: 12px;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-    .sheet-tab.active {
-      background: #fff;
-      color: var(--accent);
-      font-weight: 600;
-      border-bottom-color: var(--accent);
-    }
-
-    /* ---------- SLIDES ---------- */
-    .slides-body {
-      flex: 1;
-      display: flex;
-      overflow: hidden;
-    }
-    .slides-thumbs {
-      width: 175px;
-      background: var(--bg-panel);
-      border-inline-end: 1px solid var(--border);
       overflow-y: auto;
-      padding: 10px;
+      background: var(--bg-workspace);
+      padding: 28px 32px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Welcome Banner */
+    .hero {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .hero h1 {
+      font-size: 20px;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+
+    /* Section Title */
+    .sec-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    /* 5 Module Cards Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    .mod-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--m-color, var(--accent));
+      border-radius: 6px;
+      padding: 18px 16px;
+      text-decoration: none;
+      color: var(--text);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .thumb-card {
-      border: 2px solid #cbd5e1;
-      border-radius: 3px;
-      background: #fff;
-      padding: 6px;
-      cursor: pointer;
-      aspect-ratio: 16 / 9;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-    }
-    .thumb-card.active { border-color: var(--accent); }
-    .thumb-num {
-      position: absolute;
-      top: 3px;
-      left: 5px;
-      font-size: 9px;
-      color: #6b7280;
-    }
-    .thumb-title {
-      font-size: 10px;
-      font-weight: 700;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .mod-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      border-color: var(--m-color, var(--accent));
     }
 
-    .slides-center {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: #e5e5e5;
-    }
-    .slide-stage {
-      flex: 1;
+    .mod-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--m-color, var(--accent)) 12%, #fff);
+      color: var(--m-color, var(--accent));
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      overflow: auto;
+      font-size: 20px;
+      font-weight: 800;
     }
-    .slide-canvas {
-      width: 760px;
-      aspect-ratio: 16 / 9;
-      background: #fff;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-      padding: 36px 46px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 14px;
-      position: relative;
-      transform-origin: center;
-    }
-    .slide-title-edit {
-      font-size: 28px;
-      font-weight: 700;
-      outline: none;
+    .mod-card h3 {
+      font-size: 14.5px;
       color: #111827;
-      border: 1px dashed transparent;
-      padding: 4px;
     }
-    .slide-body-edit {
-      font-size: 17px;
+    .mod-card p {
+      font-size: 11.5px;
+      color: var(--text-muted);
       line-height: 1.5;
-      outline: none;
-      color: #374151;
-      border: 1px dashed transparent;
-      padding: 4px;
-      min-height: 120px;
+      flex: 1;
     }
-    .slide-title-edit:focus, .slide-body-edit:focus {
-      border-color: var(--accent);
-    }
-    .slide-meta {
-      position: absolute;
-      bottom: 10px;
-      inset-inline: 20px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #6b7280;
-      pointer-events: none;
+    .mod-open {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--m-color, var(--accent));
     }
 
-    .notes-bar {
-      height: 76px;
+    /* Quick Actions Strip */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .quick-item {
       background: #fff;
-      border-top: 1px solid var(--border);
-      padding: 6px 12px;
-      flex-shrink: 0;
-    }
-    .notes-bar textarea {
-      width: 100%;
-      height: 100%;
-      border: none;
-      outline: none;
-      resize: none;
-      font-size: 12.5px;
-      color: #374151;
-    }
-
-    .slides-inspector {
-      width: 210px;
-      background: var(--bg-panel);
-      border-inline-start: 1px solid var(--border);
-      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: var(--text);
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex-shrink: 0;
-      font-size: 12px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
     }
-    .ins-group { display: flex; flex-direction: column; gap: 5px; }
-    .ins-group label { font-weight: 600; color: #374151; }
+    .quick-item:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
-    /* 5. Status Bar */
+    /* Status Bar */
     .statusbar {
       height: 26px;
       background: #f3f2f1;
@@ -568,740 +296,154 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
+      padding: 0 14px;
       font-size: 11.5px;
       color: #4b5563;
       user-select: none;
       flex-shrink: 0;
     }
-    .status-left, .status-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .zoom-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .zoom-wrap input[type="range"] { width: 96px; accent-color: var(--accent); }
-
-    /* File Menu Dropdown & Password Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.35);
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 390px;
-      background: #fff;
-      border-radius: 6px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
-      overflow: hidden;
-    }
-    .modal-hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: #f3f4f6;
-      border-bottom: 1px solid var(--border);
-      font-weight: 600;
-    }
-    .modal-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-    .modal-body input[type="password"] {
-      width: 100%;
-      height: 30px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0 8px;
-    }
-    .modal-warn {
-      font-size: 11px;
-      color: #6b7280;
-      line-height: 1.45;
-    }
-    .modal-ftr {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--border-light);
-    }
-    .btn-primary {
-      background: #4b5563;
-      color: #fff;
-      border: none;
-      border-radius: 3px;
-      padding: 6px 24px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .btn-secondary {
-      background: #fff;
-      color: #1f2937;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 6px 20px;
-      cursor: pointer;
-    }
-
-    .file-menu {
-      display: none;
-      position: absolute;
-      top: 66px;
-      inset-inline-start: 8px;
-      width: 220px;
-      background: #fff;
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
-      border-radius: 4px;
-      z-index: 900;
-      padding: 4px 0;
-    }
-    .file-menu.open { display: block; }
-    .file-menu button {
-      width: 100%;
-      text-align: start;
-      background: transparent;
-      border: none;
-      padding: 8px 14px;
-      cursor: pointer;
-      font-size: 12.5px;
-    }
-    .file-menu button:hover { background: var(--accent-soft); color: var(--accent); }
-    .file-menu hr { border: none; border-top: 1px solid var(--border-light); margin: 4px 0; }
-
-    @media print {
-      .titlebar, .ribbon-tabs, .ribbon-panel, .statusbar, .ruler, .formula-bar, .sheet-bar, .slides-thumbs, .slides-inspector, .notes-bar {
-        display: none !important;
-      }
-      .word-scroll { padding: 0; overflow: visible; }
-      .word-page { box-shadow: none; width: 100%; transform: none !important; }
-    }
   </style>
 </head>
-<body data-app="word">
+<body>
   <div class="app-shell">
     <!-- Title Bar -->
     <div class="titlebar">
-      <div class="qat">
-        <button title="Save" onclick="exportActive()">💾</button>
-        <button title="Undo" onclick="document.execCommand('undo')">↶</button>
-        <button title="Redo" onclick="document.execCommand('redo')">↷</button>
-        <button title="Set Password" onclick="openPwdModal()">🔒</button>
+      <div class="brand">
+        <span class="brand-badge">A</span>
+        <span>Ali Office</span>
       </div>
-      <div class="doc-title" id="docTitle">Document1 - Ali Office</div>
-      <div class="app-switcher">
-        <button id="sw-word" class="active" onclick="switchApp('word')">Word</button>
-        <button id="sw-excel" onclick="switchApp('excel')">Excel</button>
-        <button id="sw-slides" onclick="switchApp('slides')">Slides</button>
-        <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
+      <div class="top-actions">
+        <button onclick="toggleDir()" id="dirBtn">EN / LTR</button>
       </div>
     </div>
 
-    <!-- Ribbon Tabs -->
-    <div class="ribbon-tabs">
-      <button class="ribbon-tab file-tab" onclick="toggleFileMenu(event)">File</button>
-      <button class="ribbon-tab active" data-tab="home" onclick="switchTab('home')">Home</button>
-      <button class="ribbon-tab" data-tab="insert" onclick="switchTab('insert')">Insert</button>
-      <button class="ribbon-tab" data-tab="review" onclick="switchTab('review')">Protection</button>
-      <button class="ribbon-tab" data-tab="view" onclick="switchTab('view')">View</button>
-    </div>
-
-    <!-- File Dropdown -->
-    <div class="file-menu" id="fileMenu">
-      <button onclick="newDoc(); closeFileMenu();">New Document</button>
-      <button onclick="document.getElementById('fileLoader').click(); closeFileMenu();">Open Local File...</button>
-      <button onclick="exportActive(); closeFileMenu();">Save / Export</button>
-      <hr />
-      <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
-      <button onclick="window.print(); closeFileMenu();">Print</button>
-    </div>
-    <input type="file" id="fileLoader" hidden onchange="openLocalFile(event)" />
-
-    <!-- Ribbon Panel (Dynamic) -->
-    <div class="ribbon-panel" id="ribbonPanel"></div>
+    <!-- 5 Main Tabs -->
+    <nav class="nav-tabs" aria-label="Main Modules">
+      <a href="word.html" class="nav-tab">📄 <span data-fa="ورد" data-en="Word">ورد</span></a>
+      <a href="excel.html" class="nav-tab">📊 <span data-fa="اکسل" data-en="Excel">اکسل</span></a>
+      <a href="slides.html" class="nav-tab">📽️ <span data-fa="پاورپوینت" data-en="PowerPoint">پاورپوینت</span></a>
+      <a href="pdf.html" class="nav-tab">📕 <span data-fa="پی‌دی‌اف" data-en="PDF">پی‌دی‌اف</span></a>
+      <a href="tools.html" class="nav-tab">🛠️ <span data-fa="ابزارها" data-en="Tools">ابزارها</span></a>
+    </nav>
 
     <!-- Main Workspace -->
-    <div class="workspace">
-      <!-- WORD VIEW -->
-      <div class="view active" id="view-word">
-        <div class="ruler">
-          <div class="ruler-track">
-            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+    <main class="workspace">
+      <div class="container">
+        <!-- Welcome Banner -->
+        <section class="hero">
+          <div>
+            <h1 data-fa="به Ali Office خوش آمدید" data-en="Welcome to Ali Office">به Ali Office خوش آمدید</h1>
+            <p data-fa="مجموعه کامل و آفلاین دسکتاپ برای ویرایش اسناد، صفحات گسترده، ارائه‌ها، PDF و تبدیل فایل‌ها."
+               data-en="Complete offline desktop suite for documents, spreadsheets, presentations, PDFs, and file conversions.">
+              مجموعه کامل و آفلاین دسکتاپ برای ویرایش اسناد، صفحات گسترده، ارائه‌ها، PDF و تبدیل فایل‌ها.
+            </p>
           </div>
-        </div>
-        <div class="word-scroll">
-          <div class="word-page" id="wordPage" contenteditable="true" oninput="updateStatus()">
-            <h1>Untitled Document</h1>
-            <p>Start typing here. Use the ribbon above for formatting, tables, lists, and export.</p>
+          <div class="hero-actions">
+            <a href="word.html" class="btn-primary" data-fa="سند ورد جدید" data-en="New Word Doc">سند ورد جدید</a>
+            <a href="tools.html" class="btn-secondary" data-fa="باز کردن مبدل‌ها" data-en="Open Converters">باز کردن مبدل‌ها</a>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <!-- EXCEL VIEW -->
-      <div class="view" id="view-excel">
-        <div class="formula-bar">
-          <div class="cell-ref" id="cellRef">A1</div>
-          <div class="fx-label">fx</div>
-          <input class="fx-input" id="fxInput" placeholder="Enter value or formula like =SUM(A1:A3) or =A1+A2" onkeydown="if(event.key==='Enter') applyFormulaBar()" />
-          <button class="r-btn" onclick="applyFormulaBar()">✓</button>
-        </div>
-        <div class="excel-grid-wrap">
-          <table class="excel-table" id="excelTable"></table>
-        </div>
-        <div class="sheet-bar" id="sheetBar"></div>
-      </div>
+        <!-- 5 Modules Grid -->
+        <section>
+          <div class="sec-title" data-fa="برنامه‌های مجموعه" data-en="Applications">برنامه‌های مجموعه</div>
+          <div class="modules-grid">
+            <a href="word.html" class="mod-card" style="--m-color: var(--c-word);">
+              <div class="mod-icon">W</div>
+              <h3 data-fa="ورد (Word)" data-en="Word">ورد (Word)</h3>
+              <p data-fa="ویرایشگر استاندارد با ریبون کامل، استایل‌ها، جدول، هدر/فوتر، واترمارک و چاپ."
+                 data-en="Standard ribbon editor with styles, tables, header/footer, watermark, and print.">
+                ویرایشگر استاندارد با ریبون کامل، استایل‌ها، جدول، هدر/فوتر، واترمارک و چاپ.
+              </p>
+              <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
+            </a>
 
-      <!-- SLIDES VIEW -->
-      <div class="view" id="view-slides">
-        <div class="slides-body">
-          <div class="slides-thumbs" id="slideThumbs"></div>
-          <div class="slides-center">
-            <div class="slide-stage">
-              <div class="slide-canvas" id="slideCanvas">
-                <div class="slide-title-edit" id="slideTitle" contenteditable="true" oninput="saveCurrentSlide()">Click to add title</div>
-                <div class="slide-body-edit" id="slideBody" contenteditable="true" oninput="saveCurrentSlide()">Click to add subtitle or bullet points</div>
-                <div class="slide-meta">
-                  <span id="slideDateMeta"></span>
-                  <span id="slideNumMeta"></span>
-                </div>
-              </div>
-            </div>
-            <div class="notes-bar">
-              <textarea id="slideNotes" placeholder="Click to add notes" oninput="saveCurrentSlide()"></textarea>
-            </div>
+            <a href="excel.html" class="mod-card" style="--m-color: var(--c-excel);">
+              <div class="mod-icon">X</div>
+              <h3 data-fa="اکسل (Excel)" data-en="Excel">اکسل (Excel)</h3>
+              <p data-fa="صفحات گسترده، نوار فرمول، محاسبات خودکار و مدیریت چند شیت."
+                 data-en="Spreadsheets, formula bar, automatic calculations, and multi-sheet workspace.">
+                صفحات گسترده، نوار فرمول، محاسبات خودکار و مدیریت چند شیت.
+              </p>
+              <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
+            </a>
+
+            <a href="slides.html" class="mod-card" style="--m-color: var(--c-slides);">
+              <div class="mod-icon">P</div>
+              <h3 data-fa="پاورپوینت (Slides)" data-en="PowerPoint">پاورپوینت (Slides)</h3>
+              <p data-fa="ساخت اسلاید ۱۶:۹، پنل بندانگشتی، یادداشت سخنران، تم‌ها و نمایش تمام‌صفحه."
+                 data-en="16:9 slides, thumbnails, speaker notes, themes, and fullscreen slideshow.">
+                ساخت اسلاید ۱۶:۹، پنل بندانگشتی، یادداشت سخنران، تم‌ها و نمایش تمام‌صفحه.
+              </p>
+              <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
+            </a>
+
+            <a href="pdf.html" class="mod-card" style="--m-color: var(--c-pdf);">
+              <div class="mod-icon">PDF</div>
+              <h3 data-fa="پی‌دی‌اف (PDF)" data-en="PDF">پی‌دی‌اف (PDF)</h3>
+              <p data-fa="نمایشگر داخلی PDF، حالت شب، تبدیل عکس و متن به PDF و واترمارک."
+                 data-en="Built-in PDF viewer, night mode, image/text to PDF, and watermark.">
+                نمایشگر داخلی PDF، حالت شب، تبدیل عکس و متن به PDF و واترمارک.
+              </p>
+              <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
+            </a>
+
+            <a href="tools.html" class="mod-card" style="--m-color: var(--c-tools);">
+              <div class="mod-icon">⇄</div>
+              <h3 data-fa="ابزارها (Tools)" data-en="Tools">ابزارها (Tools)</h3>
+              <p data-fa="تبدیل ورد و عکس به PDF، CSV ↔ JSON، تبدیل فرمت تصویر، Markdown و ابزار متن."
+                 data-en="Word & images to PDF, CSV ↔ JSON, image converter, Markdown, and text tools.">
+                تبدیل ورد و عکس به PDF، CSV ↔ JSON، تبدیل فرمت تصویر، Markdown و ابزار متن.
+              </p>
+              <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
+            </a>
           </div>
-          <div class="slides-inspector">
-            <div class="ins-group">
-              <label>Background</label>
-              <input type="color" id="slideBgColor" value="#ffffff" oninput="updateSlideStyle()" />
-            </div>
-            <div class="ins-group">
-              <label>Opacity: <span id="slideOpacityVal">100%</span></label>
-              <input type="range" id="slideOpacity" min="20" max="100" value="100" oninput="updateSlideStyle()" />
-            </div>
-            <div class="ins-group">
-              <label><input type="checkbox" id="showSlideNum" checked onchange="updateSlideStyle()" /> Show slide number</label>
-              <label><input type="checkbox" id="showSlideDate" onchange="updateSlideStyle()" /> Show Date and Time</label>
-            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section>
+          <div class="sec-title" data-fa="دسترسی سریع" data-en="Quick Actions">دسترسی سریع</div>
+          <div class="quick-grid">
+            <a href="word.html" class="quick-item">
+              <span>📝</span>
+              <span data-fa="ایجاد گزارش یا نامه در ورد" data-en="Create a report or letter in Word">ایجاد گزارش یا نامه در ورد</span>
+            </a>
+            <a href="pdf.html" class="quick-item">
+              <span>📂</span>
+              <span data-fa="باز کردن فایل PDF محلی" data-en="Open a local PDF file">باز کردن فایل PDF محلی</span>
+            </a>
+            <a href="slides.html" class="quick-item">
+              <span>▶</span>
+              <span data-fa="ساخت ارائه جدید (Slides)" data-en="Create a new presentation">ساخت ارائه جدید (Slides)</span>
+            </a>
+            <a href="tools.html" class="quick-item">
+              <span>🔄</span>
+              <span data-fa="تبدیل فرمت اسناد و تصاویر" data-en="Convert documents & images">تبدیل فرمت اسناد و تصاویر</span>
+            </a>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
 
     <!-- Status Bar -->
     <div class="statusbar">
-      <div class="status-left" id="statusLeft">Page 1 of 1 &nbsp;|&nbsp; 0 words</div>
-      <div class="status-right">
-        <span id="pwdStatus">Unprotected</span>
-        <div class="zoom-wrap">
-          <button class="r-btn" onclick="changeZoom(-10)">−</button>
-          <input type="range" id="zoomSlider" min="50" max="180" value="100" oninput="setZoom(this.value)" />
-          <button class="r-btn" onclick="changeZoom(10)">+</button>
-          <span id="zoomLabel">100%</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Set Password Modal -->
-  <div class="modal-backdrop" id="pwdModal">
-    <div class="modal-box">
-      <div class="modal-hdr">
-        <span>Set password</span>
-        <button class="r-btn" onclick="closePwdModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div>Set a password to protect this document</div>
-        <label>Password</label>
-        <input type="password" id="pwd1" />
-        <label>Repeat password</label>
-        <input type="password" id="pwd2" />
-        <div class="modal-warn">Warning: If you lose or forget the password, it cannot be recovered. Please keep it in a safe place.</div>
-      </div>
-      <div class="modal-ftr">
-        <button class="btn-primary" onclick="confirmPassword()">OK</button>
-        <button class="btn-secondary" onclick="closePwdModal()">Cancel</button>
-      </div>
+      <span id="statusLeft" data-fa="آماده — ۵ ماژول فعال" data-en="Ready — 5 modules">آماده — ۵ ماژول فعال</span>
+      <span>Ali Office Desktop v1.0</span>
     </div>
   </div>
 
   <script>
-    let activeApp = 'word';
-    let activeTab = 'home';
-    let currentZoom = 100;
-    let docPassword = '';
-
-    // ---------- Excel State ----------
-    const COLS = 10, ROWS = 25;
-    let sheets = [{ name: 'Sheet1', raw: { A1: '5', A2: '6', A3: '=A1+A2', B1: '3', C1: '7' } }, { name: 'Sheet2', raw: {} }];
-    let activeSheetIdx = 0;
-    let selectedCell = 'A1';
-
-    // ---------- Slides State ----------
-    let slides = [
-      { title: 'Presentation Title', body: '• First point\n• Second point', notes: '', bg: '#ffffff', opacity: 100 },
-      { title: 'Overview', body: 'Add your content here...', notes: '', bg: '#f8fafc', opacity: 100 }
-    ];
-    let activeSlideIdx = 0;
-
-    function colName(i) { return String.fromCharCode(65 + i); }
-
-    function switchApp(app) {
-      activeApp = app;
-      document.body.dataset.app = app;
-      ['word','excel','slides'].forEach(a => {
-        document.getElementById('sw-' + a).classList.toggle('active', a === app);
-        document.getElementById('view-' + a).classList.toggle('active', a === app);
-      });
-      const titles = { word: 'Document1 - Ali Office', excel: 'Book1 - Ali Office', slides: 'Presentation1 - Ali Office' };
-      document.getElementById('docTitle').textContent = titles[app];
-      renderRibbon();
-      if (app === 'excel') renderExcel();
-      if (app === 'slides') renderSlides();
-      updateStatus();
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('.ribbon-tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      renderRibbon();
-    }
-
     function toggleDir() {
       const html = document.documentElement;
-      const isRtl = html.dir === 'rtl';
-      html.dir = isRtl ? 'ltr' : 'rtl';
-      document.getElementById('dirBtn').textContent = isRtl ? 'FA / RTL' : 'EN / LTR';
-    }
+      const toEn = html.dir === 'rtl';
+      html.dir = toEn ? 'ltr' : 'rtl';
+      html.lang = toEn ? 'en' : 'fa';
+      document.getElementById('dirBtn').textContent = toEn ? 'FA / RTL' : 'EN / LTR';
 
-    function toggleFileMenu(e) {
-      e.stopPropagation();
-      document.getElementById('fileMenu').classList.toggle('open');
+      document.querySelectorAll('[data-fa][data-en]').forEach(el => {
+        el.textContent = toEn ? el.dataset.en : el.dataset.fa;
+      });
     }
-    function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
-    document.addEventListener('click', closeFileMenu);
-
-    // ---------- Ribbon Builder ----------
-    function renderRibbon() {
-      const panel = document.getElementById('ribbonPanel');
-      if (activeTab === 'review') {
-        panel.innerHTML = `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="openPwdModal()"><span class="ico">🔒</span>Set Password</button>
-              <button class="r-btn big" onclick="clearPassword()"><span class="ico">🔓</span>Remove Lock</button>
-            </div>
-            <div class="r-label">Protection</div>
-          </div>`;
-        return;
-      }
-      if (activeTab === 'view') {
-        panel.innerHTML = `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="setZoom(100)"><span class="ico">🔍</span>100%</button>
-              <button class="r-btn big" onclick="changeZoom(20)"><span class="ico">➕</span>Zoom In</button>
-              <button class="r-btn big" onclick="changeZoom(-20)"><span class="ico">➖</span>Zoom Out</button>
-            </div>
-            <div class="r-label">Zoom</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="toggleDir()"><span class="ico">⇄</span>RTL / LTR</button>
-              <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print</button>
-            </div>
-            <div class="r-label">Layout</div>
-          </div>`;
-        return;
-      }
-
-      if (activeApp === 'word') {
-        panel.innerHTML = activeTab === 'home' ? `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="document.execCommand('paste')"><span class="ico">📋</span>Paste</button>
-              <div class="r-col">
-                <button class="r-btn" onclick="document.execCommand('cut')">✂ Cut</button>
-                <button class="r-btn" onclick="document.execCommand('copy')">📄 Copy</button>
-              </div>
-            </div>
-            <div class="r-label">Clipboard</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <div class="r-col">
-                <div class="r-row">
-                  <select class="r-select" onchange="document.execCommand('fontName',false,this.value)">
-                    <option>Segoe UI</option><option>Tahoma</option><option>Arial</option><option>Times New Roman</option>
-                  </select>
-                  <select class="r-select" onchange="document.execCommand('fontSize',false,this.value)">
-                    <option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option>
-                  </select>
-                </div>
-                <div class="r-row">
-                  <button class="r-btn" onclick="document.execCommand('bold')"><b>B</b></button>
-                  <button class="r-btn" onclick="document.execCommand('italic')"><i>I</i></button>
-                  <button class="r-btn" onclick="document.execCommand('underline')"><u>U</u></button>
-                  <button class="r-btn" onclick="document.execCommand('strikeThrough')"><s>ab</s></button>
-                  <input class="r-color" type="color" title="Text Color" onchange="document.execCommand('foreColor',false,this.value)" />
-                  <input class="r-color" type="color" value="#ffff00" title="Highlight" onchange="document.execCommand('hiliteColor',false,this.value)" />
-                </div>
-              </div>
-            </div>
-            <div class="r-label">Font</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <div class="r-col">
-                <div class="r-row">
-                  <button class="r-btn" onclick="document.execCommand('insertUnorderedList')">• List</button>
-                  <button class="r-btn" onclick="document.execCommand('insertOrderedList')">1. List</button>
-                </div>
-                <div class="r-row">
-                  <button class="r-btn" onclick="document.execCommand('justifyLeft')">≡L</button>
-                  <button class="r-btn" onclick="document.execCommand('justifyCenter')">≡C</button>
-                  <button class="r-btn" onclick="document.execCommand('justifyRight')">≡R</button>
-                  <button class="r-btn" onclick="document.execCommand('justifyFull')">≡J</button>
-                </div>
-              </div>
-            </div>
-            <div class="r-label">Paragraph</div>
-          </div>` : `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="insertWordTable()"><span class="ico">⊞</span>Table</button>
-              <button class="r-btn big" onclick="document.execCommand('insertHorizontalRule')"><span class="ico">―</span>Divider</button>
-              <button class="r-btn big" onclick="insertWordHeading()"><span class="ico">H1</span>Heading</button>
-            </div>
-            <div class="r-label">Insert</div>
-          </div>`;
-      } else if (activeApp === 'excel') {
-        panel.innerHTML = activeTab === 'home' ? `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="excelQuickFormula('SUM')"><span class="ico">∑</span>AutoSum</button>
-              <button class="r-btn big" onclick="excelQuickFormula('AVERAGE')"><span class="ico">x̄</span>Average</button>
-            </div>
-            <div class="r-label">Editing</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="clearSelectedCell()"><span class="ico">🧹</span>Clear Cell</button>
-              <button class="r-btn big" onclick="addSheet()"><span class="ico">➕</span>New Sheet</button>
-            </div>
-            <div class="r-label">Cells</div>
-          </div>` : `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="exportExcelCsv()"><span class="ico">⬇</span>Export CSV</button>
-            </div>
-            <div class="r-label">Data</div>
-          </div>`;
-      } else {
-        panel.innerHTML = activeTab === 'home' ? `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="addSlide()"><span class="ico">➕</span>Add Slide</button>
-              <button class="r-btn big" onclick="duplicateSlide()"><span class="ico">⧉</span>Duplicate</button>
-              <button class="r-btn big" onclick="deleteSlide()"><span class="ico">🗑</span>Delete</button>
-            </div>
-            <div class="r-label">Slides</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn" onclick="document.execCommand('bold')"><b>B</b></button>
-              <button class="r-btn" onclick="document.execCommand('italic')"><i>I</i></button>
-              <button class="r-btn" onclick="document.execCommand('underline')"><u>U</u></button>
-              <button class="r-btn" onclick="document.execCommand('justifyLeft')">≡L</button>
-              <button class="r-btn" onclick="document.execCommand('justifyCenter')">≡C</button>
-              <button class="r-btn" onclick="document.execCommand('justifyRight')">≡R</button>
-            </div>
-            <div class="r-label">Font & Align</div>
-          </div>` : `
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="appendSlideText()"><span class="ico">T</span>Text Box</button>
-              <button class="r-btn big" onclick="addSlide()"><span class="ico">▭</span>New Slide</button>
-            </div>
-            <div class="r-label">Insert</div>
-          </div>`;
-      }
-    }
-
-    // ---------- Word Actions ----------
-    function insertWordTable() {
-      const html = `<table><tr><th>Header 1</th><th>Header 2</th><th>Header 3</th></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></table><p></p>`;
-      document.execCommand('insertHTML', false, html);
-      updateStatus();
-    }
-    function insertWordHeading() {
-      document.execCommand('insertHTML', false, `<h1>New Section</h1><p></p>`);
-      updateStatus();
-    }
-
-    // ---------- Excel Engine ----------
-    function evalFormula(expr, rawMap) {
-      if (!expr || !expr.startsWith('=')) return expr || '';
-      const body = expr.slice(1).trim().toUpperCase();
-      try {
-        const rangeMatch = body.match(/^(SUM|AVERAGE|MIN|MAX)\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)$/);
-        if (rangeMatch) {
-          const fn = rangeMatch[1];
-          const c1 = rangeMatch[2].charCodeAt(0) - 65, r1 = parseInt(rangeMatch[3], 10);
-          const c2 = rangeMatch[4].charCodeAt(0) - 65, r2 = parseInt(rangeMatch[5], 10);
-          const vals = [];
-          for (let r = Math.min(r1,r2); r <= Math.max(r1,r2); r++) {
-            for (let c = Math.min(c1,c2); c <= Math.max(c1,c2); c++) {
-              const v = parseFloat(rawMap[colName(c) + r]);
-              if (!isNaN(v)) vals.push(v);
-            }
-          }
-          if (!vals.length) return 0;
-          if (fn === 'SUM') return vals.reduce((a,b) => a+b, 0);
-          if (fn === 'AVERAGE') return (vals.reduce((a,b) => a+b, 0) / vals.length).toFixed(2);
-          if (fn === 'MIN') return Math.min(...vals);
-          if (fn === 'MAX') return Math.max(...vals);
-        }
-        const replaced = body.replace(/[A-Z]+\d+/g, ref => {
-          const v = parseFloat(evalFormula(rawMap[ref] || '0', rawMap));
-          return isNaN(v) ? 0 : v;
-        });
-        if (/^[0-9+\-*/().\s]+$/.test(replaced)) {
-          return Function('"use strict"; return (' + replaced + ')')();
-        }
-        return '#ERR';
-      } catch {
-        return '#ERR';
-      }
-    }
-
-    function renderExcel() {
-      const sheet = sheets[activeSheetIdx];
-      const table = document.getElementById('excelTable');
-      let html = '<thead><tr><th class="row-hdr"></th>';
-      for (let c = 0; c < COLS; c++) html += `<th>${colName(c)}</th>`;
-      html += '</tr></thead><tbody>';
-      for (let r = 1; r <= ROWS; r++) {
-        html += `<tr><th class="row-hdr">${r}</th>`;
-        for (let c = 0; c < COLS; c++) {
-          const ref = colName(c) + r;
-          const val = evalFormula(sheet.raw[ref] || '', sheet.raw);
-          html += `<td contenteditable="true" data-ref="${ref}" class="${ref===selectedCell?'selected':''}" onclick="selectCell('${ref}')" onblur="commitCell('${ref}', this.innerText)">${val}</td>`;
-        }
-        html += '</tr>';
-      }
-      html += '</tbody>';
-      table.innerHTML = html;
-
-      document.getElementById('cellRef').textContent = selectedCell;
-      document.getElementById('fxInput').value = sheet.raw[selectedCell] || '';
-
-      const sb = document.getElementById('sheetBar');
-      sb.innerHTML = sheets.map((s,i) => `<button class="sheet-tab ${i===activeSheetIdx?'active':''}" onclick="activeSheetIdx=${i};renderExcel();">${s.name}</button>`).join('') +
-        `<button class="sheet-tab" onclick="addSheet()">＋</button>`;
-    }
-
-    function selectCell(ref) {
-      selectedCell = ref;
-      document.querySelectorAll('.excel-table td').forEach(td => td.classList.toggle('selected', td.dataset.ref === ref));
-      document.getElementById('cellRef').textContent = ref;
-      document.getElementById('fxInput').value = sheets[activeSheetIdx].raw[ref] || '';
-    }
-    function commitCell(ref, text) {
-      const cleaned = text.trim();
-      if (cleaned) sheets[activeSheetIdx].raw[ref] = cleaned;
-      else delete sheets[activeSheetIdx].raw[ref];
-      renderExcel();
-      updateStatus();
-    }
-    function applyFormulaBar() {
-      const v = document.getElementById('fxInput').value.trim();
-      commitCell(selectedCell, v);
-    }
-    function clearSelectedCell() { delete sheets[activeSheetIdx].raw[selectedCell]; renderExcel(); }
-    function addSheet() { sheets.push({ name: 'Sheet' + (sheets.length + 1), raw: {} }); activeSheetIdx = sheets.length - 1; renderExcel(); }
-    function excelQuickFormula(fn) {
-      const col = selectedCell.replace(/\d+/g, '');
-      const row = Math.max(2, parseInt(selectedCell.replace(/\D+/g, ''), 10));
-      sheets[activeSheetIdx].raw[selectedCell] = `=${fn}(${col}1:${col}${row-1})`;
-      renderExcel();
-    }
-
-    // ---------- Slides Engine ----------
-    function renderSlides() {
-      const thumbs = document.getElementById('slideThumbs');
-      thumbs.innerHTML = slides.map((s, i) => `
-        <div class="thumb-card ${i===activeSlideIdx?'active':''}" style="background:${s.bg}" onclick="activeSlideIdx=${i};renderSlides();">
-          <span class="thumb-num">${i+1}</span>
-          <div class="thumb-title">${s.title || 'Untitled'}</div>
-        </div>`).join('');
-
-      const cur = slides[activeSlideIdx];
-      const canvas = document.getElementById('slideCanvas');
-      document.getElementById('slideTitle').innerHTML = cur.title;
-      document.getElementById('slideBody').innerText = cur.body;
-      document.getElementById('slideNotes').value = cur.notes;
-      document.getElementById('slideBgColor').value = cur.bg;
-      document.getElementById('slideOpacity').value = cur.opacity;
-      document.getElementById('slideOpacityVal').textContent = cur.opacity + '%';
-      canvas.style.background = cur.bg;
-      canvas.style.opacity = cur.opacity / 100;
-      document.getElementById('slideNumMeta').textContent = document.getElementById('showSlideNum').checked ? (activeSlideIdx + 1) : '';
-      document.getElementById('slideDateMeta').textContent = document.getElementById('showSlideDate').checked ? new Date().toLocaleDateString() : '';
-      updateStatus();
-    }
-    function saveCurrentSlide() {
-      const cur = slides[activeSlideIdx];
-      cur.title = document.getElementById('slideTitle').innerText;
-      cur.body = document.getElementById('slideBody').innerText;
-      cur.notes = document.getElementById('slideNotes').value;
-    }
-    function updateSlideStyle() {
-      const cur = slides[activeSlideIdx];
-      cur.bg = document.getElementById('slideBgColor').value;
-      cur.opacity = parseInt(document.getElementById('slideOpacity').value, 10);
-      renderSlides();
-    }
-    function addSlide() {
-      slides.push({ title: 'Slide ' + (slides.length + 1), body: '• New point', notes: '', bg: '#ffffff', opacity: 100 });
-      activeSlideIdx = slides.length - 1;
-      renderSlides();
-    }
-    function duplicateSlide() {
-      slides.splice(activeSlideIdx + 1, 0, { ...slides[activeSlideIdx] });
-      activeSlideIdx++;
-      renderSlides();
-    }
-    function deleteSlide() {
-      if (slides.length <= 1) return;
-      slides.splice(activeSlideIdx, 1);
-      activeSlideIdx = Math.max(0, activeSlideIdx - 1);
-      renderSlides();
-    }
-    function appendSlideText() {
-      const cur = slides[activeSlideIdx];
-      cur.body += '\n• Additional text';
-      renderSlides();
-    }
-
-    // ---------- Zoom / Status / File / Password ----------
-    function setZoom(val) {
-      currentZoom = Math.max(50, Math.min(180, parseInt(val, 10)));
-      document.getElementById('zoomSlider').value = currentZoom;
-      document.getElementById('zoomLabel').textContent = currentZoom + '%';
-      const s = currentZoom / 100;
-      document.getElementById('wordPage').style.transform = `scale(${s})`;
-      document.getElementById('excelTable').style.transform = `scale(${s})`;
-      document.getElementById('slideCanvas').style.transform = `scale(${s})`;
-    }
-    function changeZoom(delta) { setZoom(currentZoom + delta); }
-
-    function updateStatus() {
-      const el = document.getElementById('statusLeft');
-      if (activeApp === 'word') {
-        const text = document.getElementById('wordPage').innerText.trim();
-        const words = text ? text.split(/\s+/).length : 0;
-        el.textContent = `Page 1 of 1  |  ${words} words`;
-      } else if (activeApp === 'excel') {
-        el.textContent = `${sheets[activeSheetIdx].name}  |  Cell ${selectedCell}`;
-      } else {
-        el.textContent = `Slide ${activeSlideIdx + 1} of ${slides.length}`;
-      }
-    }
-
-    function newDoc() {
-      if (activeApp === 'word') document.getElementById('wordPage').innerHTML = '<h1>Untitled Document</h1><p></p>';
-      if (activeApp === 'excel') { sheets = [{ name: 'Sheet1', raw: {} }]; activeSheetIdx = 0; renderExcel(); }
-      if (activeApp === 'slides') { slides = [{ title: 'Title', body: '', notes: '', bg: '#ffffff', opacity: 100 }]; activeSlideIdx = 0; renderSlides(); }
-      updateStatus();
-    }
-
-    function downloadFile(name, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    function exportExcelCsv() {
-      const sheet = sheets[activeSheetIdx];
-      const rows = [];
-      for (let r = 1; r <= ROWS; r++) {
-        const line = [];
-        for (let c = 0; c < COLS; c++) line.push(`"${String(evalFormula(sheet.raw[colName(c)+r]||'', sheet.raw)).replace(/"/g,'""')}"`);
-        rows.push(line.join(','));
-      }
-      downloadFile(sheet.name + '.csv', rows.join('\n'), 'text/csv;charset=utf-8');
-    }
-
-    function exportActive() {
-      if (activeApp === 'word') {
-        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${document.getElementById('wordPage').innerHTML}</body></html>`;
-        downloadFile('document.doc', html, 'application/msword');
-      } else if (activeApp === 'excel') {
-        exportExcelCsv();
-      } else {
-        downloadFile('presentation.json', JSON.stringify(slides, null, 2), 'application/json');
-      }
-    }
-
-    function openLocalFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (file.name.endsWith('.json')) {
-          try { slides = JSON.parse(reader.result); activeSlideIdx = 0; switchApp('slides'); } catch {}
-        } else if (file.name.endsWith('.csv')) {
-          const raw = {};
-          reader.result.split(/\r?\n/).forEach((line, ri) => {
-            line.split(',').forEach((cell, ci) => { if (ci < COLS && ri < ROWS) raw[colName(ci)+(ri+1)] = cell.replace(/^"|"$/g,''); });
-          });
-          sheets[0].raw = raw; activeSheetIdx = 0; switchApp('excel');
-        } else {
-          document.getElementById('wordPage').innerText = reader.result;
-          switchApp('word');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
-    function closePwdModal() { document.getElementById('pwdModal').classList.remove('open'); }
-    function confirmPassword() {
-      const p1 = document.getElementById('pwd1').value;
-      const p2 = document.getElementById('pwd2').value;
-      if (!p1 || p1 !== p2) { alert('Passwords do not match.'); return; }
-      docPassword = p1;
-      document.getElementById('pwdStatus').textContent = '🔒 Protected';
-      document.getElementById('pwd1').value = '';
-      document.getElementById('pwd2').value = '';
-      closePwdModal();
-    }
-    function clearPassword() {
-      docPassword = '';
-      document.getElementById('pwdStatus').textContent = 'Unprotected';
-    }
-
-    renderRibbon();
-    updateStatus();
   </script>
 </body>
 </html>
