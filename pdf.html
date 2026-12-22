@@ -190,7 +190,7 @@
     .r-btn.big {
       flex-direction: column;
       height: 56px;
-      min-width: 56px;
+      min-width: 54px;
       padding: 4px 7px;
       font-size: 11px;
     }
@@ -204,6 +204,15 @@
       font-size: 12px;
       background: #fff;
       color: var(--text);
+    }
+    .r-color {
+      width: 24px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px;
+      cursor: pointer;
+      background: #fff;
     }
     .swatch-dot {
       width: 18px;
@@ -222,7 +231,7 @@
 
     /* Left Sidebar */
     .pdf-sidebar {
-      width: 210px;
+      width: 215px;
       background: var(--bg-panel);
       border-inline-end: 1px solid var(--border);
       padding: 10px;
@@ -298,12 +307,12 @@
       filter: grayscale(1) contrast(1.45) brightness(1.05);
     }
 
-    /* Overlay Canvas for Highlighting & Drawing */
+    /* Overlay Canvas */
     #annotCanvas {
       position: fixed;
       top: 152px;
-      left: 210px;
-      right: 220px;
+      left: 215px;
+      right: 225px;
       bottom: 26px;
       z-index: 40;
       pointer-events: none;
@@ -324,7 +333,7 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      max-width: 420px;
+      max-width: 440px;
     }
     .empty-icon {
       width: 56px;
@@ -335,7 +344,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
     }
     .btn-primary {
@@ -358,6 +367,7 @@
       cursor: pointer;
       font-size: 12.5px;
     }
+    .btn-secondary:hover { background: #f3f4f6; }
 
     .pdf-frame {
       width: 100%;
@@ -375,13 +385,13 @@
       min-height: 1080px;
       background: #fff;
       box-shadow: 0 3px 14px rgba(0,0,0,0.28);
-      padding: 48px 56px;
+      padding: 44px 54px;
       margin-bottom: 18px;
       position: relative;
       transform-origin: top center;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .a4-sheet.landscape {
       width: 1080px;
@@ -393,6 +403,20 @@
       object-fit: contain;
       margin: auto;
       display: block;
+    }
+    .a4-hdr, .a4-ftr {
+      font-size: 11px;
+      color: #6b7280;
+      outline: none;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+    .a4-ftr {
+      border-bottom: none;
+      border-top: 1px dashed #e5e7eb;
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
     }
     .page-actions {
       position: absolute;
@@ -419,6 +443,10 @@
       position: relative;
       z-index: 1;
     }
+    .a4-editor table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+    .a4-editor th, .a4-editor td { border: 1px solid #9ca3af; padding: 6px 8px; }
+    .a4-editor th { background: #f3f4f6; }
+    .a4-editor hr.page-break { border: none; border-top: 2px dashed #9ca3af; margin: 22px 0; page-break-after: always; }
     .stamp-badge {
       display: inline-block;
       border: 3px solid #b91c1c;
@@ -427,7 +455,7 @@
       padding: 4px 12px;
       border-radius: 4px;
       transform: rotate(-8deg);
-      margin: 8px 0;
+      margin: 8px 6px;
       letter-spacing: 1px;
     }
     .wm-overlay {
@@ -438,7 +466,6 @@
       justify-content: center;
       font-size: 58px;
       font-weight: 800;
-      color: rgba(185, 28, 28, 0.14);
       transform: rotate(-35deg);
       pointer-events: none;
       user-select: none;
@@ -447,18 +474,18 @@
 
     /* Right Inspector */
     .pdf-inspector {
-      width: 220px;
+      width: 225px;
       background: var(--bg-panel);
       border-inline-start: 1px solid var(--border);
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       flex-shrink: 0;
       font-size: 12px;
       overflow-y: auto;
     }
-    .ins-group { display: flex; flex-direction: column; gap: 6px; }
+    .ins-group { display: flex; flex-direction: column; gap: 5px; }
     .ins-group label { font-weight: 600; color: #374151; }
     .ins-info {
       background: #fff;
@@ -467,7 +494,7 @@
       padding: 8px;
       font-size: 11.5px;
       color: #4b5563;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     /* Status Bar */
@@ -494,7 +521,7 @@
       position: absolute;
       top: 66px;
       inset-inline-start: 8px;
-      width: 220px;
+      width: 235px;
       background: #fff;
       border: 1px solid var(--border);
       box-shadow: 0 8px 20px rgba(0,0,0,0.18);
@@ -526,7 +553,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 400px;
+      width: 410px;
       background: #fff;
       border-radius: 6px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.28);
@@ -568,15 +595,17 @@
     <div class="titlebar">
       <div class="qat">
         <a href="index.html" title="Home">🏠</a>
-        <button title="Open PDF" onclick="document.getElementById('pdfLoader').click()">📂</button>
-        <button title="Print / Save as PDF" onclick="window.print()">🖨️</button>
-        <button title="Undo Ink" onclick="undoStroke()">↶</button>
+        <button title="Open PDF (Ctrl+O)" onclick="triggerOpenPdf()">📂</button>
+        <button title="Save Project (.alipdf.json)" onclick="exportProject()">💾</button>
+        <button title="Print / Save as PDF (Ctrl+P)" onclick="window.print()">🖨️</button>
+        <button title="Undo Ink (Ctrl+Z)" onclick="undoStroke()">↶</button>
         <button title="Rotate" onclick="rotateView()">↻</button>
         <button title="Night Mode" onclick="toggleInvert()">🌙</button>
         <button title="Set Password" onclick="openPwdModal()">🔒</button>
       </div>
       <div class="doc-title" id="docTitle">Ali Office - PDF Pro</div>
       <div class="top-actions">
+        <span id="saveState" style="font-size:11px;opacity:0.9;">Saved</span>
         <span id="toolIndicator" style="font-size:11px;opacity:0.9;">Tool: Select</span>
         <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
       </div>
@@ -587,16 +616,21 @@
 
     <!-- File Menu -->
     <div class="file-menu" id="fileMenu">
-      <button onclick="document.getElementById('pdfLoader').click(); closeFileMenu();">Open PDF...</button>
+      <button onclick="triggerOpenPdf(); closeFileMenu();">Open PDF...</button>
+      <button onclick="document.getElementById('projLoader').click(); closeFileMenu();">Open Project (.alipdf.json)...</button>
       <button onclick="document.getElementById('imgLoader').click(); closeFileMenu();">Images to PDF...</button>
-      <button onclick="switchMode('text'); closeFileMenu();">Text to PDF</button>
+      <button onclick="switchMode('text'); closeFileMenu();">New Text PDF</button>
+      <hr />
+      <button onclick="exportProject(); closeFileMenu();">Save Project (.alipdf.json)</button>
+      <button onclick="exportAnnotPng(); closeFileMenu();">Export Annotations PNG</button>
       <hr />
       <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
-      <button onclick="window.print(); closeFileMenu();">Print / Export PDF</button>
+      <button onclick="window.print(); closeFileMenu();">Print / Save as PDF</button>
     </div>
 
     <input type="file" id="pdfLoader" accept="application/pdf,.pdf" hidden onchange="openPdfFile(event)" />
     <input type="file" id="imgLoader" accept="image/*" multiple hidden onchange="loadImagesForPdf(event)" />
+    <input type="file" id="projLoader" accept=".json,.alipdf.json" hidden onchange="importProject(event)" />
 
     <!-- Ribbon Panel -->
     <div class="ribbon-panel" id="ribbonPanel"></div>
@@ -608,15 +642,15 @@
         <div class="side-title">PDF Workspace</div>
         <button class="mode-card active" id="card-viewer" onclick="switchMode('viewer')">
           <b>PDF Viewer</b>
-          <span>Read & highlight PDFs</span>
+          <span>Read &amp; annotate PDFs</span>
         </button>
         <button class="mode-card" id="card-images" onclick="switchMode('images')">
           <b>Images to PDF</b>
-          <span>Combine & scan filter</span>
+          <span>Combine &amp; scan filter</span>
         </button>
         <button class="mode-card" id="card-text" onclick="switchMode('text')">
           <b>Text to PDF</b>
-          <span>Write, highlight & print</span>
+          <span>Rich A4 editor &amp; stamps</span>
         </button>
 
         <div class="side-title" style="margin-top:10px;">Sticky Notes</div>
@@ -633,17 +667,25 @@
         <div class="side-title">PDF Settings</div>
         <div class="ins-group">
           <label>Watermark Text</label>
-          <input class="r-input" id="wmInput" placeholder="e.g. CONFIDENTIAL" oninput="updateWatermark()" />
+          <input class="r-input" id="wmInput" placeholder="e.g. CONFIDENTIAL" oninput="saveState(); updateWatermark();" />
+        </div>
+        <div class="ins-group">
+          <label>Watermark Color &amp; Opacity</label>
+          <div class="r-row">
+            <input class="r-color" type="color" id="wmColor" value="#b91c1c" oninput="saveState(); updateWatermark();" />
+            <input type="range" id="wmOpacity" min="5" max="60" value="14" style="flex:1;accent-color:var(--accent);" oninput="saveState(); updateWatermark();" />
+          </div>
         </div>
         <div class="ins-group">
           <label>Orientation (Create)</label>
-          <select class="r-select" id="orientSel" onchange="renderStage()">
+          <select class="r-select" id="orientSel" onchange="saveState(); renderStage();">
             <option value="portrait">Portrait (A4)</option>
             <option value="landscape">Landscape (A4)</option>
           </select>
         </div>
         <div class="ins-group">
-          <label><input type="checkbox" id="scanFilterChk" onchange="toggleScanFilter()" /> Scan B&W filter</label>
+          <label><input type="checkbox" id="showHdrFtr" onchange="saveState(); renderStage();" /> Show Header / Footer</label>
+          <label><input type="checkbox" id="scanFilterChk" onchange="toggleScanFilter()" /> Scan B&amp;W filter</label>
         </div>
         <div class="ins-group">
           <label>Document Info</label>
@@ -652,7 +694,7 @@
       </div>
     </div>
 
-    <!-- Floating Highlight / Draw Canvas -->
+    <!-- Floating Highlight / Draw / Shape Canvas -->
     <canvas id="annotCanvas"></canvas>
 
     <!-- Status Bar -->
@@ -678,8 +720,11 @@
         <button class="r-btn" onclick="closeSigModal()">✕</button>
       </div>
       <div class="modal-body">
-        <canvas id="sigCanvas" width="368" height="150"></canvas>
-        <button class="btn-secondary" onclick="clearSigCanvas()">Clear</button>
+        <div class="r-row" style="justify-content:space-between;">
+          <label>Ink Color: <input class="r-color" type="color" id="sigColor" value="#111827" /></label>
+          <button class="btn-secondary" style="padding:4px 10px;" onclick="clearSigCanvas()">Clear</button>
+        </div>
+        <canvas id="sigCanvas" width="376" height="150"></canvas>
       </div>
       <div class="modal-ftr">
         <button class="btn-primary" onclick="insertSignatureToDoc()">Insert</button>
@@ -709,6 +754,7 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'ali_office_pdf_pro_v2';
     let activeTab = 'home';
     let mode = 'viewer'; // viewer | images | text
     let currentPdfUrl = '';
@@ -718,11 +764,12 @@
     let rotationDeg = 0;
     let imageDataUrls = [];
     let stickyNotes = [];
-    let textContentHtml = '<h1>New PDF Document</h1><p>Type here, select any text to highlight it, add stamps or signatures, then click <b>Print / Save PDF</b>.</p>';
+    let textContentHtml = '<h1>New PDF Document</h1><p>Type here, use the <b>Edit</b> or <b>Annotate</b> tabs to format, highlight, insert tables, stamps, or signatures, then click <b>Print / Save PDF</b>.</p>';
     let docPassword = '';
+    let saveTimer = null;
 
     // Annotation overlay state
-    let drawTool = 'select'; // select | highlight | pen
+    let drawTool = 'select'; // select | highlight | pen | rect | line | arrow
     let hlColor = 'rgba(254, 240, 138, 0.45)';
     let penColor = '#dc2626';
     let penSize = 3;
@@ -732,6 +779,7 @@
     const TABS = [
       { id: 'home', label: 'Home' },
       { id: 'annotate', label: 'Annotate' },
+      { id: 'edit', label: 'Edit' },
       { id: 'tools', label: 'Tools' },
       { id: 'protection', label: 'Protection' },
       { id: 'view', label: 'View' }
@@ -742,7 +790,12 @@
         `<button class="ribbon-tab file-tab" onclick="toggleFileMenu(event)">File</button>` +
         TABS.map(t => `<button class="ribbon-tab ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('');
     }
-    function switchTab(tab) { activeTab = tab; renderTabs(); renderRibbon(); }
+    function switchTab(tab) {
+      activeTab = tab;
+      if (tab === 'edit' && mode !== 'text') switchMode('text');
+      renderTabs();
+      renderRibbon();
+    }
 
     function renderRibbon() {
       const p = document.getElementById('ribbonPanel');
@@ -750,7 +803,7 @@
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="document.getElementById('pdfLoader').click()"><span class="ico">📂</span>Open PDF</button>
+              <button class="r-btn big" onclick="triggerOpenPdf()"><span class="ico">📂</span>Open PDF</button>
               <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print / PDF</button>
             </div>
             <div class="r-label">File</div>
@@ -758,6 +811,7 @@
           <div class="r-group">
             <div class="r-items">
               <button class="r-btn big ${drawTool==='highlight'?'active-tool':''}" onclick="setDrawTool('highlight')"><span class="ico">🖍️</span>Highlight</button>
+              <button class="r-btn big ${drawTool==='pen'?'active-tool':''}" onclick="setDrawTool('pen')"><span class="ico">✏️</span>Pen</button>
               <button class="r-btn big" onclick="addStickyNote()"><span class="ico">📝</span>Add Note</button>
             </div>
             <div class="r-label">Quick Annotate</div>
@@ -783,8 +837,11 @@
               <button class="r-btn big ${drawTool==='select'?'active-tool':''}" onclick="setDrawTool('select')"><span class="ico">🖱️</span>Select</button>
               <button class="r-btn big ${drawTool==='highlight'?'active-tool':''}" onclick="setDrawTool('highlight')"><span class="ico">🖍️</span>Highlight</button>
               <button class="r-btn big ${drawTool==='pen'?'active-tool':''}" onclick="setDrawTool('pen')"><span class="ico">✏️</span>Pen</button>
+              <button class="r-btn big ${drawTool==='rect'?'active-tool':''}" onclick="setDrawTool('rect')"><span class="ico">▭</span>Box</button>
+              <button class="r-btn big ${drawTool==='line'?'active-tool':''}" onclick="setDrawTool('line')"><span class="ico">／</span>Line</button>
+              <button class="r-btn big ${drawTool==='arrow'?'active-tool':''}" onclick="setDrawTool('arrow')"><span class="ico">↗</span>Arrow</button>
             </div>
-            <div class="r-label">Tools</div>
+            <div class="r-label">Markup Tools</div>
           </div>
           <div class="r-group">
             <div class="r-items">
@@ -796,11 +853,17 @@
                   <div class="swatch-dot" style="background:#93c5fd" title="Blue" onclick="hlColor='rgba(147,197,253,0.45)';setDrawTool('highlight')"></div>
                 </div>
                 <div class="r-row">
-                  <button class="r-btn" onclick="inlineHighlightText('#fef08a')">HL Selected Text</button>
+                  <input class="r-color" type="color" value="${penColor}" title="Pen/Shape Color" onchange="penColor=this.value" />
+                  <select class="r-select" onchange="penSize=parseInt(this.value,10)">
+                    <option value="2" ${penSize===2?'selected':''}>2px</option>
+                    <option value="3" ${penSize===3?'selected':''}>3px</option>
+                    <option value="5" ${penSize===5?'selected':''}>5px</option>
+                    <option value="8" ${penSize===8?'selected':''}>8px</option>
+                  </select>
                 </div>
               </div>
             </div>
-            <div class="r-label">Highlight Colors</div>
+            <div class="r-label">Colors &amp; Size</div>
           </div>
           <div class="r-group">
             <div class="r-items">
@@ -811,17 +874,70 @@
                 <option value="APPROVED">APPROVED</option>
                 <option value="CONFIDENTIAL">CONFIDENTIAL</option>
                 <option value="DRAFT">DRAFT</option>
+                <option value="URGENT">URGENT</option>
                 <option value="تأیید شد">تأیید شد</option>
+                <option value="محرمانه">محرمانه</option>
               </select>
             </div>
-            <div class="r-label">Notes & Stamps</div>
+            <div class="r-label">Notes &amp; Stamps</div>
           </div>
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="undoStroke()"><span class="ico">↶</span>Undo Ink</button>
-              <button class="r-btn big" onclick="clearStrokes()"><span class="ico">🧹</span>Clear Ink</button>
+              <button class="r-btn big" onclick="undoStroke()"><span class="ico">↶</span>Undo</button>
+              <button class="r-btn big" onclick="clearStrokes()"><span class="ico">🧹</span>Clear</button>
+              <button class="r-btn big" onclick="exportAnnotPng()"><span class="ico">⬇</span>PNG</button>
             </div>
-            <div class="r-label">History</div>
+            <div class="r-label">Ink</div>
+          </div>`;
+      } else if (activeTab === 'edit') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <div class="r-col">
+                <div class="r-row">
+                  <select class="r-select" onchange="document.execCommand('fontName',false,this.value)">
+                    <option>Segoe UI</option><option>Tahoma</option><option>Arial</option><option>Times New Roman</option>
+                  </select>
+                  <select class="r-select" onchange="document.execCommand('fontSize',false,this.value)">
+                    <option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option>
+                  </select>
+                </div>
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('bold')"><b>B</b></button>
+                  <button class="r-btn" onclick="document.execCommand('italic')"><i>I</i></button>
+                  <button class="r-btn" onclick="document.execCommand('underline')"><u>U</u></button>
+                  <button class="r-btn" onclick="document.execCommand('strikeThrough')"><s>S</s></button>
+                  <input class="r-color" type="color" title="Text Color" onchange="document.execCommand('foreColor',false,this.value)" />
+                  <input class="r-color" type="color" value="#fef08a" title="Highlight Text" onchange="document.execCommand('hiliteColor',false,this.value)" />
+                </div>
+              </div>
+            </div>
+            <div class="r-label">Text Format</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <div class="r-col">
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('insertUnorderedList')">• List</button>
+                  <button class="r-btn" onclick="document.execCommand('insertOrderedList')">1. List</button>
+                </div>
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('justifyLeft')">≡L</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyCenter')">≡C</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyRight')">≡R</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyFull')">≡J</button>
+                </div>
+              </div>
+            </div>
+            <div class="r-label">Paragraph</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="insertEditorTable()"><span class="ico">⊞</span>Table</button>
+              <button class="r-btn big" onclick="document.execCommand('insertHTML',false,'<hr class=&quot;page-break&quot;><p></p>')"><span class="ico">⤓</span>Page Break</button>
+              <button class="r-btn big" onclick="document.execCommand('insertText',false,new Date().toLocaleDateString())"><span class="ico">📅</span>Date</button>
+            </div>
+            <div class="r-label">Insert</div>
           </div>`;
       } else if (activeTab === 'tools') {
         p.innerHTML = `
@@ -830,9 +946,16 @@
               <button class="r-btn big" onclick="document.getElementById('imgLoader').click()"><span class="ico">➕</span>Add Images</button>
               <button class="r-btn big" onclick="clearImages()"><span class="ico">🗑</span>Clear Imgs</button>
               <button class="r-btn big" onclick="document.getElementById('scanFilterChk').click()"><span class="ico">📷</span>Scan Filter</button>
+            </div>
+            <div class="r-label">Images to PDF</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="exportProject()"><span class="ico">💾</span>Save Proj</button>
+              <button class="r-btn big" onclick="document.getElementById('projLoader').click()"><span class="ico">📂</span>Open Proj</button>
               <button class="r-btn big" onclick="window.print()"><span class="ico">⬇</span>Save PDF</button>
             </div>
-            <div class="r-label">PDF Tools</div>
+            <div class="r-label">Project</div>
           </div>`;
       } else if (activeTab === 'protection') {
         p.innerHTML = `
@@ -866,11 +989,6 @@
       renderRibbon();
     }
 
-    function inlineHighlightText(color) {
-      if (mode !== 'text') switchMode('text');
-      document.execCommand('hiliteColor', false, color);
-    }
-
     function switchMode(next) {
       mode = next;
       ['viewer', 'images', 'text'].forEach(m => {
@@ -880,10 +998,18 @@
       updateInfo();
     }
 
+    function getWatermarkHtml() {
+      const wm = document.getElementById('wmInput').value.trim();
+      if (!wm) return '';
+      const color = document.getElementById('wmColor').value || '#b91c1c';
+      const op = (parseInt(document.getElementById('wmOpacity').value, 10) || 14) / 100;
+      return `<div class="wm-overlay" style="color:${color};opacity:${op};">${escapeHtml(wm)}</div>`;
+    }
+
     function renderStage() {
       const stage = document.getElementById('pdfStage');
-      const wm = document.getElementById('wmInput').value.trim();
       const isLand = document.getElementById('orientSel').value === 'landscape';
+      const showHF = document.getElementById('showHdrFtr').checked;
       const scale = currentZoom / 100;
 
       if (mode === 'viewer') {
@@ -892,9 +1018,10 @@
             <div class="empty-state">
               <div class="empty-icon">PDF</div>
               <h3>PDF Pro Ready</h3>
-              <p style="font-size:12px;color:#6b7280;">Open a local PDF to read and highlight, or convert images &amp; text to PDF.</p>
-              <div style="display:flex;gap:8px;">
-                <button class="btn-primary" onclick="document.getElementById('pdfLoader').click()">Open PDF File</button>
+              <p style="font-size:12px;color:#6b7280;">Open a local PDF to read, highlight, and draw shapes, or create a new PDF from images &amp; text.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <button class="btn-primary" onclick="triggerOpenPdf()">Open PDF File</button>
+                <button class="btn-secondary" onclick="switchMode('text')">Text to PDF</button>
                 <button class="btn-secondary" onclick="document.getElementById('imgLoader').click()">Images to PDF</button>
               </div>
             </div>`;
@@ -921,8 +1048,10 @@
                 <button onclick="moveImg(${i},1)">↓</button>
                 <button onclick="removeImg(${i})">✕</button>
               </div>
-              ${wm ? `<div class="wm-overlay">${escapeHtml(wm)}</div>` : ''}
+              ${getWatermarkHtml()}
+              ${showHF ? `<div class="a4-hdr" contenteditable="true">Ali Office Document</div>` : ''}
               <img class="page-img" src="${src}" alt="Page ${i + 1}" />
+              ${showHF ? `<div class="a4-ftr"><span>${escapeHtml(currentFileName)}</span><span>Page ${i + 1} / ${imageDataUrls.length}</span></div>` : ''}
             </div>`).join('');
         }
         return;
@@ -931,10 +1060,32 @@
       if (mode === 'text') {
         stage.innerHTML = `
           <div class="a4-sheet ${isLand ? 'landscape' : ''}" style="transform: scale(${scale});">
-            ${wm ? `<div class="wm-overlay">${escapeHtml(wm)}</div>` : ''}
-            <div class="a4-editor" id="a4Editor" contenteditable="true" oninput="textContentHtml=this.innerHTML">${textContentHtml}</div>
+            ${getWatermarkHtml()}
+            ${showHF ? `<div class="a4-hdr" contenteditable="true">Header — Ali Office</div>` : ''}
+            <div class="a4-editor" id="a4Editor" contenteditable="true" oninput="textContentHtml=this.innerHTML; saveState();">${textContentHtml}</div>
+            ${showHF ? `<div class="a4-ftr"><span>${new Date().toLocaleDateString()}</span><span>Page 1</span></div>` : ''}
           </div>`;
       }
+    }
+
+    async function triggerOpenPdf() {
+      if (window.aliOffice && window.aliOffice.openFile) {
+        try {
+          const res = await window.aliOffice.openFile([{ name: 'PDF Files', extensions: ['pdf'] }]);
+          if (!res) return;
+          const bytes = Uint8Array.from(atob(res.content), c => c.charCodeAt(0));
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          if (currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
+          currentPdfUrl = URL.createObjectURL(blob);
+          currentFileName = res.name;
+          currentFileSize = (blob.size / 1024).toFixed(1) + ' KB';
+          rotationDeg = 0;
+          document.getElementById('docTitle').textContent = `${res.name} - PDF Pro`;
+          switchMode('viewer');
+          return;
+        } catch {}
+      }
+      document.getElementById('pdfLoader').click();
     }
 
     function openPdfFile(e) {
@@ -976,6 +1127,13 @@
     function removeImg(i) { imageDataUrls.splice(i, 1); renderStage(); updateInfo(); }
     function clearImages() { imageDataUrls = []; if (mode === 'images') renderStage(); updateInfo(); }
 
+    function insertEditorTable() {
+      if (mode !== 'text') switchMode('text');
+      document.execCommand('insertHTML', false, `<table><tr><th>Header 1</th><th>Header 2</th><th>Header 3</th></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table><p></p>`);
+      const ed = document.getElementById('a4Editor');
+      if (ed) { textContentHtml = ed.innerHTML; saveState(); }
+    }
+
     function toggleScanFilter() {
       document.getElementById('pdfStage').classList.toggle('scan-filter', document.getElementById('scanFilterChk').checked);
     }
@@ -987,6 +1145,7 @@
       stickyNotes.push(txt.trim());
       renderNotesList();
       updateInfo();
+      saveState();
     }
     function renderNotesList() {
       const el = document.getElementById('notesList');
@@ -994,7 +1153,7 @@
       el.innerHTML = stickyNotes.map((n, i) => `
         <div class="note-item">
           <div>${escapeHtml(n)}</div>
-          <button onclick="stickyNotes.splice(${i},1);renderNotesList();updateInfo();">Delete</button>
+          <button onclick="stickyNotes.splice(${i},1);renderNotesList();updateInfo();saveState();">Delete</button>
         </div>`).join('');
     }
     function insertStamp(label) {
@@ -1003,9 +1162,10 @@
       if (!ed) return;
       ed.innerHTML += `<div class="stamp-badge">${escapeHtml(label)}</div>`;
       textContentHtml = ed.innerHTML;
+      saveState();
     }
 
-    // ---------- Annotation Canvas (Highlight & Pen) ----------
+    // ---------- Annotation Canvas (Highlight / Pen / Box / Line / Arrow) ----------
     const aCanvas = document.getElementById('annotCanvas');
     const aCtx = aCanvas.getContext('2d');
 
@@ -1022,14 +1182,36 @@
       strokes.forEach(st => {
         if (st.pts.length < 2) return;
         aCtx.save();
-        aCtx.beginPath();
         aCtx.strokeStyle = st.color;
         aCtx.lineWidth = st.size;
         aCtx.lineCap = st.tool === 'highlight' ? 'square' : 'round';
         aCtx.lineJoin = 'round';
-        aCtx.moveTo(st.pts[0].x, st.pts[0].y);
-        for (let i = 1; i < st.pts.length; i++) aCtx.lineTo(st.pts[i].x, st.pts[i].y);
-        aCtx.stroke();
+        const p0 = st.pts[0];
+        const p1 = st.pts[st.pts.length - 1];
+
+        if (st.tool === 'rect') {
+          aCtx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+        } else if (st.tool === 'line') {
+          aCtx.beginPath();
+          aCtx.moveTo(p0.x, p0.y);
+          aCtx.lineTo(p1.x, p1.y);
+          aCtx.stroke();
+        } else if (st.tool === 'arrow') {
+          const angle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+          const head = 12 + st.size;
+          aCtx.beginPath();
+          aCtx.moveTo(p0.x, p0.y);
+          aCtx.lineTo(p1.x, p1.y);
+          aCtx.lineTo(p1.x - head * Math.cos(angle - Math.PI / 6), p1.y - head * Math.sin(angle - Math.PI / 6));
+          aCtx.moveTo(p1.x, p1.y);
+          aCtx.lineTo(p1.x - head * Math.cos(angle + Math.PI / 6), p1.y - head * Math.sin(angle + Math.PI / 6));
+          aCtx.stroke();
+        } else {
+          aCtx.beginPath();
+          aCtx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < st.pts.length; i++) aCtx.lineTo(st.pts[i].x, st.pts[i].y);
+          aCtx.stroke();
+        }
         aCtx.restore();
       });
     }
@@ -1037,18 +1219,24 @@
     aCanvas.addEventListener('pointerdown', e => {
       if (drawTool === 'select') return;
       const r = aCanvas.getBoundingClientRect();
+      const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
       currentStroke = {
         tool: drawTool,
         color: drawTool === 'highlight' ? hlColor : penColor,
         size: drawTool === 'highlight' ? 18 : penSize,
-        pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }]
+        pts: [pt, pt]
       };
       strokes.push(currentStroke);
     });
     aCanvas.addEventListener('pointermove', e => {
       if (!currentStroke) return;
       const r = aCanvas.getBoundingClientRect();
-      currentStroke.pts.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+      const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (['rect', 'line', 'arrow'].includes(currentStroke.tool)) {
+        currentStroke.pts[1] = pt;
+      } else {
+        currentStroke.pts.push(pt);
+      }
       redrawStrokes();
     });
     window.addEventListener('pointerup', () => {
@@ -1056,6 +1244,13 @@
     });
     function undoStroke() { strokes.pop(); redrawStrokes(); updateInfo(); }
     function clearStrokes() { strokes = []; redrawStrokes(); updateInfo(); }
+
+    function exportAnnotPng() {
+      const a = document.createElement('a');
+      a.href = aCanvas.toDataURL('image/png');
+      a.download = 'pdf_annotations.png';
+      a.click();
+    }
 
     // ---------- Signature Modal ----------
     const sCanvas = document.getElementById('sigCanvas');
@@ -1070,7 +1265,7 @@
       sigDrawing = true;
       const r = sCanvas.getBoundingClientRect();
       sCtx.beginPath();
-      sCtx.strokeStyle = '#111827';
+      sCtx.strokeStyle = document.getElementById('sigColor').value || '#111827';
       sCtx.lineWidth = 2.5;
       sCtx.lineCap = 'round';
       sCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
@@ -1091,10 +1286,88 @@
       if (ed) {
         ed.innerHTML += `<div><img src="${url}" style="max-height:70px;display:inline-block;" alt="signature" /></div>`;
         textContentHtml = ed.innerHTML;
+        saveState();
       }
     }
 
-    // ---------- View / Info / File / Password ----------
+    // ---------- Project Save / Load & LocalStorage ----------
+    function saveState() {
+      document.getElementById('saveState').textContent = 'Saving...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            textContentHtml,
+            stickyNotes,
+            wm: document.getElementById('wmInput').value,
+            wmColor: document.getElementById('wmColor').value,
+            wmOpacity: document.getElementById('wmOpacity').value,
+            orient: document.getElementById('orientSel').value,
+            showHF: document.getElementById('showHdrFtr').checked
+          }));
+          document.getElementById('saveState').textContent = 'Saved';
+        } catch {
+          document.getElementById('saveState').textContent = 'Local';
+        }
+      }, 450);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.textContentHtml) textContentHtml = d.textContentHtml;
+        if (Array.isArray(d.stickyNotes)) { stickyNotes = d.stickyNotes; renderNotesList(); }
+        if (d.wm !== undefined) document.getElementById('wmInput').value = d.wm;
+        if (d.wmColor) document.getElementById('wmColor').value = d.wmColor;
+        if (d.wmOpacity) document.getElementById('wmOpacity').value = d.wmOpacity;
+        if (d.orient) document.getElementById('orientSel').value = d.orient;
+        if (d.showHF !== undefined) document.getElementById('showHdrFtr').checked = d.showHF;
+      } catch {}
+    }
+
+    function exportProject() {
+      const payload = JSON.stringify({
+        textContentHtml,
+        stickyNotes,
+        strokes,
+        wm: document.getElementById('wmInput').value,
+        wmColor: document.getElementById('wmColor').value,
+        wmOpacity: document.getElementById('wmOpacity').value
+      }, null, 2);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+      a.download = 'project.alipdf.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importProject(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (d.textContentHtml) textContentHtml = d.textContentHtml;
+          if (Array.isArray(d.stickyNotes)) stickyNotes = d.stickyNotes;
+          if (Array.isArray(d.strokes)) strokes = d.strokes;
+          if (d.wm !== undefined) document.getElementById('wmInput').value = d.wm;
+          if (d.wmColor) document.getElementById('wmColor').value = d.wmColor;
+          if (d.wmOpacity) document.getElementById('wmOpacity').value = d.wmOpacity;
+          renderNotesList();
+          renderStage();
+          redrawStrokes();
+          updateInfo();
+        } catch {
+          alert('Invalid project file.');
+        }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    }
+
+    // ---------- View / Info / Keyboard / Password ----------
     function updateWatermark() { if (mode !== 'viewer') renderStage(); }
     function toggleInvert() { document.getElementById('pdfStage').classList.toggle('invert-mode'); }
     function rotateView() { rotationDeg = (rotationDeg + 90) % 360; if (mode === 'viewer' && currentPdfUrl) renderStage(); }
@@ -1125,6 +1398,12 @@
     function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
     document.addEventListener('click', closeFileMenu);
 
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); exportProject(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); triggerOpenPdf(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && drawTool !== 'select') { e.preventDefault(); undoStroke(); }
+    });
+
     function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
     function closePwdModal() { document.getElementById('pwdModal').classList.remove('open'); }
     function confirmPassword() {
@@ -1141,6 +1420,7 @@
       return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
 
+    loadState();
     renderTabs();
     renderRibbon();
     renderStage();
