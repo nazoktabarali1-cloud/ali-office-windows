@@ -1,6 +1,6 @@
 {
   "name": "ali-office-windows",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ali Office Desktop Suite (Word, Excel, Slides, PDF, Tools)",
   "main": "main.js",
   "author": "Ali",
@@ -8,6 +8,11 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "docx": "^8.5.0",
+    "pptxgenjs": "^3.12.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "electron": "^31.0.0",
@@ -29,14 +34,8 @@
     ],
     "win": {
       "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        },
-        {
-          "target": "portable",
-          "arch": ["x64"]
-        }
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
       ]
     },
     "nsis": {
@@ -47,11 +46,6 @@
     },
     "portable": {
       "artifactName": "Ali-Office-Portable-${version}.exe"
-    },
-    "publish": [
-      {
-        "provider": "github"
-      }
-    ]
+    }
   }
 }
