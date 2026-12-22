@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ali Office - Slides</title>
+  <style>
+    :root {
+      --accent: #c43e1c;
+      --accent-hover: #a53316;
+      --accent-soft: #fcebe6;
+      --bg-app: #f3f2f1;
+      --bg-ribbon: #ffffff;
+      --bg-workspace: #e5e5e5;
+      --bg-panel: #f8f9fa;
+      --border: #d1d5db;
+      --border-light: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Title Bar */
+    .titlebar {
+      height: 36px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      user-select: none;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .qat { display: flex; align-items: center; gap: 4px; }
+    .qat button, .qat a {
+      background: transparent;
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .qat button:hover, .qat a:hover { background: rgba(255,255,255,0.18); }
+
+    .doc-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-actions button {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .top-actions button:hover { background: rgba(255,255,255,0.22); }
+
+    /* Ribbon Tabs */
+    .ribbon-tabs {
+      height: 30px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 8px;
+      gap: 2px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ribbon-tab {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 5px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+    .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
+    .ribbon-tab.active {
+      background: var(--bg-ribbon);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--bg-ribbon);
+      margin-bottom: -1px;
+    }
+    .ribbon-tab.file-tab {
+      background: var(--accent);
+      color: #fff;
+      margin-inline-end: 6px;
+      margin-bottom: 2px;
+      border-radius: 3px;
+      padding: 4px 14px;
+    }
+    .ribbon-tab.file-tab:hover { background: var(--accent-hover); }
+
+    /* Ribbon Panel */
+    .ribbon-panel {
+      height: 86px;
+      background: var(--bg-ribbon);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      padding: 4px 10px;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .r-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-inline-end: 1px solid var(--border-light);
+      padding-inline-end: 10px;
+      min-width: fit-content;
+    }
+    .r-group:last-child { border-inline-end: none; }
+    .r-items { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .r-col { display: flex; flex-direction: column; gap: 3px; }
+    .r-row { display: flex; align-items: center; gap: 3px; }
+    .r-label { text-align: center; font-size: 10px; color: var(--text-muted); padding-top: 2px; }
+
+    .r-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 3px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 12px;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .r-btn:hover { background: var(--accent-soft); border-color: rgba(0,0,0,0.08); }
+    .r-btn.big {
+      flex-direction: column;
+      height: 56px;
+      min-width: 54px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+    .r-btn.big .ico { font-size: 18px; line-height: 1; }
+
+    .r-select {
+      height: 24px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 5px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    .r-color {
+      width: 24px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      background: var(--bg-workspace);
+    }
+
+    /* Left Thumbnails */
+    .slides-thumbs {
+      width: 180px;
+      background: var(--bg-panel);
+      border-inline-end: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .thumb-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 3px;
+      background: #fff;
+      padding: 8px;
+      cursor: pointer;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .thumb-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .thumb-num {
+      position: absolute;
+      top: 3px;
+      inset-inline-start: 5px;
+      font-size: 9px;
+      color: #6b7280;
+    }
+    .thumb-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thumb-sub {
+      font-size: 8.5px;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Center Stage */
+    .slides-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .slide-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: auto;
+    }
+
+    .slide-canvas {
+      width: 780px;
+      aspect-ratio: 16 / 9;
+      background: #fff;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+      padding: 36px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      transform-origin: center;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .slide-title-edit {
+      font-size: 30px;
+      font-weight: 700;
+      outline: none;
+      color: #111827;
+      border: 1px dashed transparent;
+      padding: 4px 6px;
+    }
+    .slide-body-edit {
+      font-size: 18px;
+      line-height: 1.55;
+      outline: none;
+      color: #374151;
+      border: 1px dashed transparent;
+      padding: 4px 6px;
+      min-height: 130px;
+    }
+    .slide-title-edit:focus, .slide-body-edit:focus {
+      border-color: var(--accent);
+    }
+
+    .slide-image-wrap img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 4px;
+      display: block;
+      margin: 6px auto 0;
+    }
+
+    .slide-meta {
+      position: absolute;
+      bottom: 10px;
+      inset-inline: 22px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #6b7280;
+      pointer-events: none;
+    }
+
+    /* Speaker Notes */
+    .notes-bar {
+      height: 78px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 12px;
+      flex-shrink: 0;
+    }
+    .notes-bar textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 12.5px;
+      color: #374151;
+    }
+
+    /* Right Inspector */
+    .slides-inspector {
+      width: 220px;
+      background: var(--bg-panel);
+      border-inline-start: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-shrink: 0;
+      font-size: 12px;
+      overflow-y: auto;
+    }
+    .ins-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 6px;
+    }
+    .ins-group { display: flex; flex-direction: column; gap: 6px; }
+    .ins-group label { font-weight: 600; color: #374151; }
+    .ins-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #9ca3af;
+      cursor: pointer;
+    }
+
+    /* Status Bar */
+    .statusbar {
+      height: 26px;
+      background: #f3f2f1;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11.5px;
+      color: #4b5563;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .status-left, .status-right { display: flex; align-items: center; gap: 12px; }
+    .zoom-wrap { display: flex; align-items: center; gap: 6px; }
+    .zoom-wrap input[type="range"] { width: 96px; accent-color: var(--accent); }
+
+    /* File Menu & Modals */
+    .file-menu {
+      display: none;
+      position: absolute;
+      top: 66px;
+      inset-inline-start: 8px;
+      width: 220px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      border-radius: 4px;
+      z-index: 900;
+      padding: 4px 0;
+    }
+    .file-menu.open { display: block; }
+    .file-menu button {
+      width: 100%;
+      text-align: start;
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .file-menu button:hover { background: var(--accent-soft); color: var(--accent); }
+    .file-menu hr { border: none; border-top: 1px solid var(--border-light); margin: 4px 0; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 390px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+      overflow: hidden;
+    }
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #f3f4f6;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; }
+    .modal-body input[type="password"] { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 3px; padding: 0 8px; }
+    .modal-warn { font-size: 11px; color: #6b7280; line-height: 1.45; }
+    .modal-ftr { display: flex; justify-content: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-light); }
+    .btn-primary { background: #4b5563; color: #fff; border: none; border-radius: 3px; padding: 6px 24px; cursor: pointer; font-weight: 600; }
+    .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 20px; cursor: pointer; }
+
+    /* Fullscreen Slideshow Overlay */
+    .present-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .present-overlay.open { display: flex; }
+    .present-slide {
+      width: 92vw;
+      max-width: 1200px;
+      aspect-ratio: 16 / 9;
+      background: #fff;
+      padding: 60px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      border-radius: 4px;
+      position: relative;
+    }
+    .present-slide h1 { font-size: 42px; color: #111827; }
+    .present-slide .p-body { font-size: 26px; color: #374151; white-space: pre-wrap; line-height: 1.5; }
+    .present-controls {
+      position: fixed;
+      bottom: 18px;
+      display: flex;
+      gap: 10px;
+    }
+    .present-controls button {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    @media print {
+      .titlebar, .ribbon-tabs, .ribbon-panel, .statusbar, .slides-thumbs, .slides-inspector, .notes-bar { display: none !important; }
+      .slide-stage { padding: 0; }
+      .slide-canvas { box-shadow: none; width: 100%; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <div class="qat">
+        <a href="index.html" title="Home">🏠</a>
+        <button title="Save" onclick="exportJson()">💾</button>
+        <button title="Undo" onclick="document.execCommand('undo')">↶</button>
+        <button title="Redo" onclick="document.execCommand('redo')">↷</button>
+        <button title="Start Slideshow" onclick="startPresent()">▶</button>
+        <button title="Set Password" onclick="openPwdModal()">🔒</button>
+      </div>
+      <div class="doc-title" id="docTitle">Presentation1 - Slides</div>
+      <div class="top-actions">
+        <button onclick="renameDeck()">Rename</button>
+        <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
+      </div>
+    </div>
+
+    <!-- Ribbon Tabs -->
+    <div class="ribbon-tabs" id="ribbonTabs"></div>
+
+    <!-- File Menu -->
+    <div class="file-menu" id="fileMenu">
+      <button onclick="newDeck(); closeFileMenu();">New Presentation</button>
+      <button onclick="document.getElementById('fileLoader').click(); closeFileMenu();">Open (.json)...</button>
+      <button onclick="exportJson(); closeFileMenu();">Save (.json)</button>
+      <hr />
+      <button onclick="startPresent(); closeFileMenu();">Start Slideshow</button>
+      <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
+      <button onclick="window.print(); closeFileMenu();">Print</button>
+    </div>
+    <input type="file" id="fileLoader" accept=".json" hidden onchange="openJsonFile(event)" />
+    <input type="file" id="slideImgLoader" accept="image/*" hidden onchange="attachSlideImage(event)" />
+
+    <!-- Ribbon Panel -->
+    <div class="ribbon-panel" id="ribbonPanel"></div>
+
+    <!-- Workspace -->
+    <div class="workspace">
+      <div class="slides-thumbs" id="slideThumbs"></div>
+
+      <div class="slides-center">
+        <div class="slide-stage">
+          <div class="slide-canvas" id="slideCanvas">
+            <div class="slide-title-edit" id="slideTitle" contenteditable="true" oninput="saveCurrentSlide()">Click to add title</div>
+            <div class="slide-body-edit" id="slideBody" contenteditable="true" oninput="saveCurrentSlide()">Click to add subtitle</div>
+            <div class="slide-image-wrap" id="slideImageWrap"></div>
+            <div class="slide-meta">
+              <span id="slideDateMeta"></span>
+              <span id="slideNumMeta"></span>
+            </div>
+          </div>
+        </div>
+        <div class="notes-bar">
+          <textarea id="slideNotes" placeholder="Click to add notes" oninput="saveCurrentSlide()"></textarea>
+        </div>
+      </div>
+
+      <div class="slides-inspector">
+        <div class="ins-title">Slide Settings</div>
+        <div class="ins-group">
+          <label>Background Color</label>
+          <input type="color" id="slideBgColor" value="#ffffff" oninput="updateSlideStyle()" />
+          <div class="ins-presets">
+            <div class="swatch" style="background:#ffffff" onclick="setBgPreset('#ffffff')"></div>
+            <div class="swatch" style="background:#f8fafc" onclick="setBgPreset('#f8fafc')"></div>
+            <div class="swatch" style="background:#eff6ff" onclick="setBgPreset('#eff6ff')"></div>
+            <div class="swatch" style="background:#fef3c7" onclick="setBgPreset('#fef3c7')"></div>
+            <div class="swatch" style="background:#1e293b" onclick="setBgPreset('#1e293b')"></div>
+          </div>
+        </div>
+        <div class="ins-group">
+          <label>Opacity: <span id="slideOpacityVal">100%</span></label>
+          <input type="range" id="slideOpacity" min="20" max="100" value="100" oninput="updateSlideStyle()" />
+        </div>
+        <div class="ins-group">
+          <label><input type="checkbox" id="showSlideNum" checked onchange="updateSlideStyle()" /> Show slide number</label>
+          <label><input type="checkbox" id="showSlideDate" onchange="updateSlideStyle()" /> Show Date and Time</label>
+        </div>
+        <div class="ins-group">
+          <label>Transition</label>
+          <select class="r-select" id="slideTransition" onchange="saveCurrentSlide()">
+            <option value="none">None</option>
+            <option value="fade">Fade</option>
+            <option value="slide">Slide</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="statusbar">
+      <div class="status-left" id="statusLeft">Slide 1 of 2</div>
+      <div class="status-right">
+        <button class="r-btn" onclick="startPresent()" style="height:20px;font-size:11px;">▶ Present</button>
+        <span id="pwdStatus">Unprotected</span>
+        <div class="zoom-wrap">
+          <button class="r-btn" onclick="changeZoom(-10)">−</button>
+          <input type="range" id="zoomSlider" min="50" max="150" value="100" oninput="setZoom(this.value)" />
+          <button class="r-btn" onclick="changeZoom(10)">+</button>
+          <span id="zoomLabel">100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set Password Modal -->
+  <div class="modal-backdrop" id="pwdModal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <span>Set password</span>
+        <button class="r-btn" onclick="closePwdModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>Set a password to protect this document</div>
+        <label>Password</label>
+        <input type="password" id="pwd1" />
+        <label>Repeat password</label>
+        <input type="password" id="pwd2" />
+        <div class="modal-warn">Warning: If you lose or forget the password, it cannot be recovered. Please keep it in a safe place.</div>
+      </div>
+      <div class="modal-ftr">
+        <button class="btn-primary" onclick="confirmPassword()">OK</button>
+        <button class="btn-secondary" onclick="closePwdModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Slideshow -->
+  <div class="present-overlay" id="presentOverlay">
+    <div class="present-slide" id="presentSlide">
+      <h1 id="presentTitle"></h1>
+      <div class="p-body" id="presentBody"></div>
+      <div id="presentImgWrap" class="slide-image-wrap"></div>
+    </div>
+    <div class="present-controls">
+      <button onclick="prevPresent()">◀ Prev</button>
+      <button onclick="nextPresent()">Next ▶</button>
+      <button onclick="exitPresent()">Exit (Esc)</button>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = 'home';
+    let deckName = 'Presentation1';
+    let currentZoom = 100;
+    let docPassword = '';
+    let presentIdx = 0;
+
+    let slides = [
+      { title: 'Presentation Title', body: '• First key point\n• Second key point', notes: 'Opening remarks...', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', transition: 'fade' },
+      { title: 'Agenda', body: '1. Overview\n2. Details\n3. Summary', notes: '', bg: '#f8fafc', textColor: '#111827', opacity: 100, img: '', transition: 'slide' }
+    ];
+    let activeIdx = 0;
+
+    const TABS = [
+      { id: 'home', label: 'Home' },
+      { id: 'insert', label: 'Insert' },
+      { id: 'design', label: 'Design' },
+      { id: 'transitions', label: 'Transitions' },
+      { id: 'protection', label: 'Protection' },
+      { id: 'view', label: 'View' }
+    ];
+
+    function renderTabs() {
+      document.getElementById('ribbonTabs').innerHTML =
+        `<button class="ribbon-tab file-tab" onclick="toggleFileMenu(event)">File</button>` +
+        TABS.map(t => `<button class="ribbon-tab ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('');
+    }
+
+    function switchTab(tab) { activeTab = tab; renderTabs(); renderRibbon(); }
+
+    function renderRibbon() {
+      const p = document.getElementById('ribbonPanel');
+      if (activeTab === 'home') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="addSlide()"><span class="ico">➕</span>Add Slide</button>
+              <button class="r-btn big" onclick="duplicateSlide()"><span class="ico">⧉</span>Duplicate</button>
+              <button class="r-btn big" onclick="deleteSlide()"><span class="ico">🗑</span>Delete</button>
+              <div class="r-col">
+                <button class="r-btn" onclick="moveSlide(-1)">↑ Up</button>
+                <button class="r-btn" onclick="moveSlide(1)">↓ Down</button>
+              </div>
+            </div>
+            <div class="r-label">Slides</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <div class="r-col">
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('bold')"><b>B</b></button>
+                  <button class="r-btn" onclick="document.execCommand('italic')"><i>I</i></button>
+                  <button class="r-btn" onclick="document.execCommand('underline')"><u>U</u></button>
+                  <input class="r-color" type="color" title="Text Color" onchange="document.execCommand('foreColor',false,this.value)" />
+                </div>
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('justifyLeft')">≡L</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyCenter')">≡C</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyRight')">≡R</button>
+                </div>
+              </div>
+            </div>
+            <div class="r-label">Font & Align</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="startPresent()"><span class="ico">▶</span>Slideshow</button>
+            </div>
+            <div class="r-label">Present</div>
+          </div>`;
+      } else if (activeTab === 'insert') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="appendBullet()"><span class="ico">T</span>Text Box</button>
+              <button class="r-btn big" onclick="document.getElementById('slideImgLoader').click()"><span class="ico">🖼</span>Image</button>
+              <button class="r-btn big" onclick="removeSlideImage()"><span class="ico">✕</span>Clear Img</button>
+            </div>
+            <div class="r-label">Insert</div>
+          </div>`;
+      } else if (activeTab === 'design') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="applyTheme('#ffffff','#111827')"><span class="ico">⬜</span>Light</button>
+              <button class="r-btn big" onclick="applyTheme('#eff6ff','#1e3a8a')"><span class="ico" style="color:#2563eb">■</span>Ocean</button>
+              <button class="r-btn big" onclick="applyTheme('#fef3c7','#78350f')"><span class="ico" style="color:#d97706">■</span>Warm</button>
+              <button class="r-btn big" onclick="applyTheme('#1e293b','#f8fafc')"><span class="ico" style="color:#0f172a">■</span>Dark</button>
+            </div>
+            <div class="r-label">Themes</div>
+          </div>`;
+      } else if (activeTab === 'transitions') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setTransition('none')"><span class="ico">▢</span>None</button>
+              <button class="r-btn big" onclick="setTransition('fade')"><span class="ico">◫</span>Fade</button>
+              <button class="r-btn big" onclick="setTransition('slide')"><span class="ico">⇄</span>Slide</button>
+            </div>
+            <div class="r-label">Transition</div>
+          </div>`;
+      } else if (activeTab === 'protection') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="openPwdModal()"><span class="ico">🔒</span>Set Password</button>
+              <button class="r-btn big" onclick="clearPassword()"><span class="ico">🔓</span>Remove Lock</button>
+            </div>
+            <div class="r-label">Protection</div>
+          </div>`;
+      } else if (activeTab === 'view') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setZoom(100)"><span class="ico">🔍</span>100%</button>
+              <button class="r-btn big" onclick="changeZoom(15)"><span class="ico">➕</span>Zoom In</button>
+              <button class="r-btn big" onclick="changeZoom(-15)"><span class="ico">➖</span>Zoom Out</button>
+              <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print</button>
+            </div>
+            <div class="r-label">View</div>
+          </div>`;
+      }
+    }
+
+    function renderSlides() {
+      const thumbs = document.getElementById('slideThumbs');
+      thumbs.innerHTML = slides.map((s, i) => `
+        <div class="thumb-card ${i === activeIdx ? 'active' : ''}" style="background:${s.bg}; color:${s.textColor || '#111827'}" onclick="activeIdx=${i};renderSlides();">
+          <span class="thumb-num">${i + 1}</span>
+          <div class="thumb-title">${escapeHtml(s.title || 'Untitled')}</div>
+          <div class="thumb-sub">${escapeHtml((s.body || '').split('\n')[0])}</div>
+        </div>`).join('');
+
+      const cur = slides[activeIdx];
+      const canvas = document.getElementById('slideCanvas');
+      const titleEl = document.getElementById('slideTitle');
+      const bodyEl = document.getElementById('slideBody');
+
+      titleEl.innerText = cur.title;
+      bodyEl.innerText = cur.body;
+      titleEl.style.color = cur.textColor || '#111827';
+      bodyEl.style.color = cur.textColor || '#374151';
+      document.getElementById('slideNotes').value = cur.notes || '';
+      document.getElementById('slideBgColor').value = cur.bg || '#ffffff';
+      document.getElementById('slideOpacity').value = cur.opacity ?? 100;
+      document.getElementById('slideOpacityVal').textContent = (cur.opacity ?? 100) + '%';
+      document.getElementById('slideTransition').value = cur.transition || 'none';
+
+      canvas.style.background = cur.bg || '#ffffff';
+      canvas.style.opacity = (cur.opacity ?? 100) / 100;
+      document.getElementById('slideImageWrap').innerHTML = cur.img ? `<img src="${cur.img}" alt="slide image" />` : '';
+
+      document.getElementById('slideNumMeta').textContent = document.getElementById('showSlideNum').checked ? (activeIdx + 1) : '';
+      document.getElementById('slideDateMeta').textContent = document.getElementById('showSlideDate').checked ? new Date().toLocaleDateString() : '';
+      document.getElementById('statusLeft').textContent = `Slide ${activeIdx + 1} of ${slides.length}`;
+    }
+
+    function saveCurrentSlide() {
+      const cur = slides[activeIdx];
+      cur.title = document.getElementById('slideTitle').innerText;
+      cur.body = document.getElementById('slideBody').innerText;
+      cur.notes = document.getElementById('slideNotes').value;
+      cur.transition = document.getElementById('slideTransition').value;
+      const thumb = document.querySelectorAll('.thumb-card')[activeIdx];
+      if (thumb) {
+        thumb.querySelector('.thumb-title').textContent = cur.title || 'Untitled';
+        thumb.querySelector('.thumb-sub').textContent = (cur.body || '').split('\n')[0];
+      }
+    }
+
+    function updateSlideStyle() {
+      const cur = slides[activeIdx];
+      cur.bg = document.getElementById('slideBgColor').value;
+      cur.opacity = parseInt(document.getElementById('slideOpacity').value, 10);
+      renderSlides();
+    }
+
+    function setBgPreset(hex) {
+      slides[activeIdx].bg = hex;
+      slides[activeIdx].textColor = hex === '#1e293b' ? '#f8fafc' : '#111827';
+      renderSlides();
+    }
+
+    function applyTheme(bg, text) {
+      slides.forEach(s => { s.bg = bg; s.textColor = text; });
+      renderSlides();
+    }
+
+    function setTransition(t) { slides[activeIdx].transition = t; renderSlides(); }
+    function addSlide() {
+      slides.push({ title: 'Slide ' + (slides.length + 1), body: '• New point', notes: '', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', transition: 'fade' });
+      activeIdx = slides.length - 1;
+      renderSlides();
+    }
+    function duplicateSlide() {
+      slides.splice(activeIdx + 1, 0, { ...slides[activeIdx] });
+      activeIdx++;
+      renderSlides();
+    }
+    function deleteSlide() {
+      if (slides.length <= 1) return;
+      slides.splice(activeIdx, 1);
+      activeIdx = Math.max(0, activeIdx - 1);
+      renderSlides();
+    }
+    function moveSlide(dir) {
+      const target = activeIdx + dir;
+      if (target < 0 || target >= slides.length) return;
+      [slides[activeIdx], slides[target]] = [slides[target], slides[activeIdx]];
+      activeIdx = target;
+      renderSlides();
+    }
+    function appendBullet() {
+      slides[activeIdx].body += '\n• New text';
+      renderSlides();
+    }
+    function attachSlideImage(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { slides[activeIdx].img = r.result; renderSlides(); };
+      r.readAsDataURL(f);
+      e.target.value = '';
+    }
+    function removeSlideImage() { slides[activeIdx].img = ''; renderSlides(); }
+
+    // Slideshow
+    function startPresent() {
+      presentIdx = activeIdx;
+      document.getElementById('presentOverlay').classList.add('open');
+      renderPresent();
+    }
+    function renderPresent() {
+      const s = slides[presentIdx];
+      const box = document.getElementById('presentSlide');
+      box.style.background = s.bg || '#fff';
+      document.getElementById('presentTitle').style.color = s.textColor || '#111827';
+      document.getElementById('presentBody').style.color = s.textColor || '#374151';
+      document.getElementById('presentTitle').textContent = s.title;
+      document.getElementById('presentBody').textContent = s.body;
+      document.getElementById('presentImgWrap').innerHTML = s.img ? `<img src="${s.img}" alt="slide" />` : '';
+    }
+    function nextPresent() { if (presentIdx < slides.length - 1) { presentIdx++; renderPresent(); } }
+    function prevPresent() { if (presentIdx > 0) { presentIdx--; renderPresent(); } }
+    function exitPresent() { document.getElementById('presentOverlay').classList.remove('open'); }
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('presentOverlay').classList.contains('open')) return;
+      if (e.key === 'Escape') exitPresent();
+      if (e.key === 'ArrowRight' || e.key === ' ') nextPresent();
+      if (e.key === 'ArrowLeft') prevPresent();
+    });
+
+    // Zoom, Dir, File, Password
+    function setZoom(val) {
+      currentZoom = Math.max(50, Math.min(150, parseInt(val, 10)));
+      document.getElementById('zoomSlider').value = currentZoom;
+      document.getElementById('zoomLabel').textContent = currentZoom + '%';
+      document.getElementById('slideCanvas').style.transform = `scale(${currentZoom / 100})`;
+    }
+    function changeZoom(d) { setZoom(currentZoom + d); }
+    function toggleDir() {
+      const isRtl = document.documentElement.dir === 'rtl';
+      document.documentElement.dir = isRtl ? 'ltr' : 'rtl';
+      document.getElementById('dirBtn').textContent = isRtl ? 'FA / RTL' : 'EN / LTR';
+    }
+    function renameDeck() {
+      const n = prompt('Presentation name:', deckName);
+      if (n && n.trim()) { deckName = n.trim(); document.getElementById('docTitle').textContent = `${deckName} - Slides`; }
+    }
+    function newDeck() {
+      slides = [{ title: 'New Presentation', body: '• Slide 1', notes: '', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', transition: 'fade' }];
+      activeIdx = 0; renderSlides();
+    }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(slides, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `${deckName}.json`; a.click(); URL.revokeObjectURL(a.href);
+    }
+    function openJsonFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (Array.isArray(parsed) && parsed.length) { slides = parsed; activeIdx = 0; renderSlides(); }
+        } catch { alert('Invalid presentation JSON file.'); }
+      };
+      r.readAsText(f);
+    }
+    function toggleFileMenu(e) { e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
+    function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
+    document.addEventListener('click', closeFileMenu);
+
+    function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
+    function closePwdModal() { document.getElementById('pwdModal').classList.remove('open'); }
+    function confirmPassword() {
+      const p1 = document.getElementById('pwd1').value, p2 = document.getElementById('pwd2').value;
+      if (!p1 || p1 !== p2) { alert('Passwords do not match.'); return; }
+      docPassword = p1;
+      document.getElementById('pwdStatus').textContent = '🔒 Protected';
+      document.getElementById('pwd1').value = ''; document.getElementById('pwd2').value = '';
+      closePwdModal();
+    }
+    function clearPassword() { docPassword = ''; document.getElementById('pwdStatus').textContent = 'Unprotected'; }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    renderTabs();
+    renderRibbon();
+    renderSlides();
+  </script>
+</body>
+</html>
