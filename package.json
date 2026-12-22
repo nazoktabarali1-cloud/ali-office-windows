@@ -1,0 +1,52 @@
+{
+  "name": "ali-office-windows",
+  "version": "1.0.0",
+  "description": "Ali Office Desktop Suite (Word, Excel, Slides)",
+  "main": "main.js",
+  "author": "Ali",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.ali.office.desktop",
+    "productName": "Ali Office",
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "Ali-Office-Portable-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github"
+      }
+    ]
+  }
+}
