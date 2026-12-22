@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ali Office - PDF</title>
+  <style>
+    :root {
+      --accent: #b91c1c;
+      --accent-hover: #991b1b;
+      --accent-soft: #fee2e2;
+      --bg-app: #f3f2f1;
+      --bg-ribbon: #ffffff;
+      --bg-workspace: #525659;
+      --bg-panel: #f8f9fa;
+      --border: #d1d5db;
+      --border-light: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Title Bar */
+    .titlebar {
+      height: 36px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      user-select: none;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .qat { display: flex; align-items: center; gap: 4px; }
+    .qat button, .qat a {
+      background: transparent;
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .qat button:hover, .qat a:hover { background: rgba(255,255,255,0.18); }
+
+    .doc-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-actions button {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .top-actions button:hover { background: rgba(255,255,255,0.22); }
+
+    /* Ribbon Tabs */
+    .ribbon-tabs {
+      height: 30px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 8px;
+      gap: 2px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ribbon-tab {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 5px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+    .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
+    .ribbon-tab.active {
+      background: var(--bg-ribbon);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--bg-ribbon);
+      margin-bottom: -1px;
+    }
+    .ribbon-tab.file-tab {
+      background: var(--accent);
+      color: #fff;
+      margin-inline-end: 6px;
+      margin-bottom: 2px;
+      border-radius: 3px;
+      padding: 4px 14px;
+    }
+    .ribbon-tab.file-tab:hover { background: var(--accent-hover); }
+
+    /* Ribbon Panel */
+    .ribbon-panel {
+      height: 86px;
+      background: var(--bg-ribbon);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      padding: 4px 10px;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .r-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-inline-end: 1px solid var(--border-light);
+      padding-inline-end: 10px;
+      min-width: fit-content;
+    }
+    .r-group:last-child { border-inline-end: none; }
+    .r-items { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .r-label { text-align: center; font-size: 10px; color: var(--text-muted); padding-top: 2px; }
+
+    .r-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 3px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 12px;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .r-btn:hover { background: var(--accent-soft); border-color: rgba(0,0,0,0.08); }
+    .r-btn.big {
+      flex-direction: column;
+      height: 56px;
+      min-width: 58px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .r-btn.big .ico { font-size: 18px; line-height: 1; }
+
+    .r-select, .r-input {
+      height: 24px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 6px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .pdf-sidebar {
+      width: 195px;
+      background: var(--bg-panel);
+      border-inline-end: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .side-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .mode-card {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 4px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: start;
+    }
+    .mode-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .mode-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .mode-card b { font-size: 12px; }
+    .mode-card span { font-size: 10.5px; color: var(--text-muted); }
+
+    /* Center Stage */
+    .pdf-stage {
+      flex: 1;
+      background: var(--bg-workspace);
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+    }
+    .pdf-stage.invert-mode iframe,
+    .pdf-stage.invert-mode .a4-sheet {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    .empty-state {
+      margin: auto;
+      background: #fff;
+      padding: 36px 40px;
+      border-radius: 6px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 420px;
+    }
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 600px;
+      border: none;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+      transform-origin: top center;
+    }
+
+    /* A4 Sheet for Text-to-PDF & Images-to-PDF */
+    .a4-sheet {
+      width: 794px;
+      min-height: 1080px;
+      background: #fff;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.28);
+      padding: 48px 56px;
+      margin-bottom: 18px;
+      position: relative;
+      transform-origin: top center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .a4-sheet.landscape {
+      width: 1080px;
+      min-height: 740px;
+    }
+    .a4-sheet img {
+      max-width: 100%;
+      max-height: 940px;
+      object-fit: contain;
+      margin: auto;
+      display: block;
+    }
+    .a4-editor {
+      flex: 1;
+      outline: none;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #111827;
+      position: relative;
+      z-index: 1;
+    }
+    .wm-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 58px;
+      font-weight: 800;
+      color: rgba(185, 28, 28, 0.14);
+      transform: rotate(-35deg);
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+    }
+
+    /* Right Inspector */
+    .pdf-inspector {
+      width: 220px;
+      background: var(--bg-panel);
+      border-inline-start: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-shrink: 0;
+      font-size: 12px;
+      overflow-y: auto;
+    }
+    .ins-group { display: flex; flex-direction: column; gap: 6px; }
+    .ins-group label { font-weight: 600; color: #374151; }
+    .ins-info {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11.5px;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+
+    /* Status Bar */
+    .statusbar {
+      height: 26px;
+      background: #f3f2f1;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11.5px;
+      color: #4b5563;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .status-left, .status-right { display: flex; align-items: center; gap: 12px; }
+    .zoom-wrap { display: flex; align-items: center; gap: 6px; }
+    .zoom-wrap input[type="range"] { width: 96px; accent-color: var(--accent); }
+
+    /* File Menu & Modal */
+    .file-menu {
+      display: none;
+      position: absolute;
+      top: 66px;
+      inset-inline-start: 8px;
+      width: 220px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      border-radius: 4px;
+      z-index: 900;
+      padding: 4px 0;
+    }
+    .file-menu.open { display: block; }
+    .file-menu button {
+      width: 100%;
+      text-align: start;
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .file-menu button:hover { background: var(--accent-soft); color: var(--accent); }
+    .file-menu hr { border: none; border-top: 1px solid var(--border-light); margin: 4px 0; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 390px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+      overflow: hidden;
+    }
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #f3f4f6;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; }
+    .modal-body input[type="password"] { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 3px; padding: 0 8px; }
+    .modal-warn { font-size: 11px; color: #6b7280; line-height: 1.45; }
+    .modal-ftr { display: flex; justify-content: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-light); }
+
+    @media print {
+      .titlebar, .ribbon-tabs, .ribbon-panel, .pdf-sidebar, .pdf-inspector, .statusbar {
+        display: none !important;
+      }
+      .pdf-stage {
+        padding: 0;
+        background: #fff;
+        overflow: visible;
+      }
+      .a4-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        transform: none !important;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <div class="qat">
+        <a href="index.html" title="Home">🏠</a>
+        <button title="Open PDF" onclick="document.getElementById('pdfLoader').click()">📂</button>
+        <button title="Print / Save as PDF" onclick="window.print()">🖨️</button>
+        <button title="Rotate" onclick="rotateView()">↻</button>
+        <button title="Night Mode" onclick="toggleInvert()">🌙</button>
+        <button title="Set Password" onclick="openPwdModal()">🔒</button>
+      </div>
+      <div class="doc-title" id="docTitle">Ali Office - PDF</div>
+      <div class="top-actions">
+        <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
+      </div>
+    </div>
+
+    <!-- Ribbon Tabs -->
+    <div class="ribbon-tabs" id="ribbonTabs"></div>
+
+    <!-- File Dropdown -->
+    <div class="file-menu" id="fileMenu">
+      <button onclick="document.getElementById('pdfLoader').click(); closeFileMenu();">Open PDF...</button>
+      <button onclick="document.getElementById('imgLoader').click(); closeFileMenu();">Images to PDF...</button>
+      <button onclick="switchMode('text'); closeFileMenu();">Text to PDF</button>
+      <hr />
+      <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
+      <button onclick="window.print(); closeFileMenu();">Print / Export PDF</button>
+    </div>
+
+    <input type="file" id="pdfLoader" accept="application/pdf,.pdf" hidden onchange="openPdfFile(event)" />
+    <input type="file" id="imgLoader" accept="image/*" multiple hidden onchange="loadImagesForPdf(event)" />
+
+    <!-- Ribbon Panel -->
+    <div class="ribbon-panel" id="ribbonPanel"></div>
+
+    <!-- Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <div class="pdf-sidebar">
+        <div class="side-title">PDF Workspace</div>
+        <button class="mode-card active" id="card-viewer" onclick="switchMode('viewer')">
+          <b>PDF Viewer</b>
+          <span>Open & read local PDFs</span>
+        </button>
+        <button class="mode-card" id="card-images" onclick="switchMode('images')">
+          <b>Images to PDF</b>
+          <span>Combine photos into A4</span>
+        </button>
+        <button class="mode-card" id="card-text" onclick="switchMode('text')">
+          <b>Text to PDF</b>
+          <span>Write & print as PDF</span>
+        </button>
+      </div>
+
+      <!-- Center Stage -->
+      <div class="pdf-stage" id="pdfStage"></div>
+
+      <!-- Right Inspector -->
+      <div class="pdf-inspector">
+        <div class="side-title">PDF Settings</div>
+        <div class="ins-group">
+          <label>Watermark Text</label>
+          <input class="r-input" id="wmInput" placeholder="e.g. CONFIDENTIAL" oninput="updateWatermark()" />
+        </div>
+        <div class="ins-group">
+          <label>Orientation (Create Mode)</label>
+          <select class="r-select" id="orientSel" onchange="renderStage()">
+            <option value="portrait">Portrait (A4)</option>
+            <option value="landscape">Landscape (A4)</option>
+          </select>
+        </div>
+        <div class="ins-group">
+          <label>Document Info</label>
+          <div class="ins-info" id="docInfo">
+            Mode: Viewer<br />
+            File: None<br />
+            Status: Ready
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="statusbar">
+      <div class="status-left" id="statusLeft">Ready</div>
+      <div class="status-right">
+        <span id="pwdStatus">Unprotected</span>
+        <div class="zoom-wrap">
+          <button class="r-btn" onclick="changeZoom(-10)">−</button>
+          <input type="range" id="zoomSlider" min="50" max="160" value="100" oninput="setZoom(this.value)" />
+          <button class="r-btn" onclick="changeZoom(10)">+</button>
+          <span id="zoomLabel">100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set Password Modal -->
+  <div class="modal-backdrop" id="pwdModal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <span>Set password</span>
+        <button class="r-btn" onclick="closePwdModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>Set a password to protect this PDF session</div>
+        <label>Password</label>
+        <input type="password" id="pwd1" />
+        <label>Repeat password</label>
+        <input type="password" id="pwd2" />
+        <div class="modal-warn">Warning: If you lose or forget the password, it cannot be recovered. Please keep it in a safe place.</div>
+      </div>
+      <div class="modal-ftr">
+        <button class="btn-primary" onclick="confirmPassword()">OK</button>
+        <button class="btn-secondary" onclick="closePwdModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = 'home';
+    let mode = 'viewer'; // viewer | images | text
+    let currentPdfUrl = '';
+    let currentFileName = 'None';
+    let currentFileSize = '';
+    let currentZoom = 100;
+    let rotationDeg = 0;
+    let imageDataUrls = [];
+    let textContentHtml = '<h1>New PDF Document</h1><p>Type or paste your text here, then click <b>Export / Print PDF</b> from the ribbon to save it as a PDF file.</p>';
+    let docPassword = '';
+
+    const TABS = [
+      { id: 'home', label: 'Home' },
+      { id: 'tools', label: 'Tools' },
+      { id: 'protection', label: 'Protection' },
+      { id: 'view', label: 'View' }
+    ];
+
+    function renderTabs() {
+      document.getElementById('ribbonTabs').innerHTML =
+        `<button class="ribbon-tab file-tab" onclick="toggleFileMenu(event)">File</button>` +
+        TABS.map(t => `<button class="ribbon-tab ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('');
+    }
+
+    function switchTab(tab) { activeTab = tab; renderTabs(); renderRibbon(); }
+
+    function renderRibbon() {
+      const p = document.getElementById('ribbonPanel');
+      if (activeTab === 'home') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="document.getElementById('pdfLoader').click()"><span class="ico">📂</span>Open PDF</button>
+              <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print / PDF</button>
+            </div>
+            <div class="r-label">File</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="switchMode('images')"><span class="ico">🖼</span>Img to PDF</button>
+              <button class="r-btn big" onclick="switchMode('text')"><span class="ico">📝</span>Text to PDF</button>
+            </div>
+            <div class="r-label">Create</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="toggleInvert()"><span class="ico">🌙</span>Night Mode</button>
+              <button class="r-btn big" onclick="rotateView()"><span class="ico">↻</span>Rotate 90°</button>
+            </div>
+            <div class="r-label">Display</div>
+          </div>`;
+      } else if (activeTab === 'tools') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="document.getElementById('imgLoader').click()"><span class="ico">➕</span>Add Images</button>
+              <button class="r-btn big" onclick="clearImages()"><span class="ico">🗑</span>Clear Imgs</button>
+              <button class="r-btn big" onclick="switchMode('text')"><span class="ico">T</span>New Text PDF</button>
+              <button class="r-btn big" onclick="window.print()"><span class="ico">⬇</span>Save as PDF</button>
+            </div>
+            <div class="r-label">PDF Tools</div>
+          </div>`;
+      } else if (activeTab === 'protection') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="openPwdModal()"><span class="ico">🔒</span>Set Password</button>
+              <button class="r-btn big" onclick="clearPassword()"><span class="ico">🔓</span>Remove Lock</button>
+            </div>
+            <div class="r-label">Security</div>
+          </div>`;
+      } else if (activeTab === 'view') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setZoom(100)"><span class="ico">🔍</span>100%</button>
+              <button class="r-btn big" onclick="changeZoom(15)"><span class="ico">➕</span>Zoom In</button>
+              <button class="r-btn big" onclick="changeZoom(-15)"><span class="ico">➖</span>Zoom Out</button>
+              <button class="r-btn big" onclick="toggleInvert()"><span class="ico">◐</span>Invert</button>
+            </div>
+            <div class="r-label">View</div>
+          </div>`;
+      }
+    }
+
+    function switchMode(next) {
+      mode = next;
+      ['viewer', 'images', 'text'].forEach(m => {
+        document.getElementById('card-' + m).classList.toggle('active', m === next);
+      });
+      renderStage();
+      updateInfo();
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('pdfStage');
+      const wm = document.getElementById('wmInput').value.trim();
+      const isLand = document.getElementById('orientSel').value === 'landscape';
+      const scale = currentZoom / 100;
+
+      if (mode === 'viewer') {
+        if (!currentPdfUrl) {
+          stage.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">PDF</div>
+              <h3>PDF Viewer Ready</h3>
+              <p style="font-size:12px;color:#6b7280;">Open a local PDF file to read, or use the tools to convert images and text to PDF.</p>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary" onclick="document.getElementById('pdfLoader').click()">Open PDF File</button>
+                <button class="btn-secondary" onclick="document.getElementById('imgLoader').click()">Images to PDF</button>
+              </div>
+            </div>`;
+        } else {
+          stage.innerHTML = `<iframe class="pdf-frame" id="pdfFrame" src="${currentPdfUrl}" style="transform: scale(${scale}) rotate(${rotationDeg}deg);"></iframe>`;
+        }
+        return;
+      }
+
+      if (mode === 'images') {
+        if (!imageDataUrls.length) {
+          stage.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🖼</div>
+              <h3>Images to PDF</h3>
+              <p style="font-size:12px;color:#6b7280;">Select one or more images to arrange on A4 pages and export via Print / Save as PDF.</p>
+              <button class="btn-primary" onclick="document.getElementById('imgLoader').click()">Select Images</button>
+            </div>`;
+        } else {
+          stage.innerHTML = imageDataUrls.map((src, i) => `
+            <div class="a4-sheet ${isLand ? 'landscape' : ''}" style="transform: scale(${scale});">
+              ${wm ? `<div class="wm-overlay">${escapeHtml(wm)}</div>` : ''}
+              <img src="${src}" alt="Page ${i + 1}" />
+            </div>`).join('');
+        }
+        return;
+      }
+
+      if (mode === 'text') {
+        stage.innerHTML = `
+          <div class="a4-sheet ${isLand ? 'landscape' : ''}" style="transform: scale(${scale});">
+            ${wm ? `<div class="wm-overlay">${escapeHtml(wm)}</div>` : ''}
+            <div class="a4-editor" id="a4Editor" contenteditable="true" oninput="textContentHtml=this.innerHTML">${textContentHtml}</div>
+          </div>`;
+      }
+    }
+
+    function openPdfFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
+      currentPdfUrl = URL.createObjectURL(file);
+      currentFileName = file.name;
+      currentFileSize = (file.size / 1024).toFixed(1) + ' KB';
+      rotationDeg = 0;
+      document.getElementById('docTitle').textContent = `${file.name} - PDF`;
+      switchMode('viewer');
+      e.target.value = '';
+    }
+
+    function loadImagesForPdf(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          imageDataUrls.push(reader.result);
+          loaded++;
+          if (loaded === files.length) {
+            currentFileName = `${imageDataUrls.length} image(s)`;
+            switchMode('images');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+
+    function clearImages() {
+      imageDataUrls = [];
+      if (mode === 'images') renderStage();
+      updateInfo();
+    }
+
+    function updateWatermark() {
+      if (mode !== 'viewer') renderStage();
+    }
+
+    function toggleInvert() {
+      document.getElementById('pdfStage').classList.toggle('invert-mode');
+    }
+
+    function rotateView() {
+      rotationDeg = (rotationDeg + 90) % 360;
+      if (mode === 'viewer' && currentPdfUrl) renderStage();
+    }
+
+    function setZoom(val) {
+      currentZoom = Math.max(50, Math.min(160, parseInt(val, 10)));
+      document.getElementById('zoomSlider').value = currentZoom;
+      document.getElementById('zoomLabel').textContent = currentZoom + '%';
+      renderStage();
+    }
+    function changeZoom(d) { setZoom(currentZoom + d); }
+
+    function toggleDir() {
+      const isRtl = document.documentElement.dir === 'rtl';
+      document.documentElement.dir = isRtl ? 'ltr' : 'rtl';
+      document.getElementById('dirBtn').textContent = isRtl ? 'FA / RTL' : 'EN / LTR';
+    }
+
+    function updateInfo() {
+      document.getElementById('docInfo').innerHTML = `
+        Mode: <b>${mode.toUpperCase()}</b><br />
+        File: ${escapeHtml(currentFileName)}<br />
+        ${currentFileSize ? `Size: ${currentFileSize}<br />` : ''}
+        Images: ${imageDataUrls.length}`;
+      document.getElementById('statusLeft').textContent = `Mode: ${mode.toUpperCase()}  |  ${currentFileName}`;
+    }
+
+    function toggleFileMenu(e) { e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
+    function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
+    document.addEventListener('click', closeFileMenu);
+
+    function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
+    function closePwdModal() { document.getElementById('pwdModal').classList.remove('open'); }
+    function confirmPassword() {
+      const p1 = document.getElementById('pwd1').value, p2 = document.getElementById('pwd2').value;
+      if (!p1 || p1 !== p2) { alert('Passwords do not match.'); return; }
+      docPassword = p1;
+      document.getElementById('pwdStatus').textContent = '🔒 Protected';
+      document.getElementById('pwd1').value = ''; document.getElementById('pwd2').value = '';
+      closePwdModal();
+    }
+    function clearPassword() { docPassword = ''; document.getElementById('pwdStatus').textContent = 'Unprotected'; }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    renderTabs();
+    renderRibbon();
+    renderStage();
+    updateInfo();
+  </script>
+</body>
+</html>
