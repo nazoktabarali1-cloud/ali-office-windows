@@ -1,1 +1,694 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ali Office - Tools & Converters</title>
+  <style>
+    :root {
+      --accent: #0f766e;
+      --accent-hover: #0d625b;
+      --accent-soft: #ccfbf1;
+      --bg-app: #f3f2f1;
+      --bg-ribbon: #ffffff;
+      --bg-workspace: #e5e7eb;
+      --bg-panel: #f8f9fa;
+      --border: #d1d5db;
+      --border-light: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Title Bar */
+    .titlebar {
+      height: 36px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      user-select: none;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .qat { display: flex; align-items: center; gap: 4px; }
+    .qat a, .qat button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .qat a:hover, .qat button:hover { background: rgba(255,255,255,0.18); }
+
+    .doc-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-actions button {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .top-actions button:hover { background: rgba(255,255,255,0.22); }
+
+    /* Ribbon Tabs */
+    .ribbon-tabs {
+      height: 30px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 8px;
+      gap: 2px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .ribbon-tab {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 5px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+    .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
+    .ribbon-tab.active {
+      background: var(--bg-ribbon);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--bg-ribbon);
+      margin-bottom: -1px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar (List of Converters) */
+    .tools-sidebar {
+      width: 240px;
+      background: var(--bg-panel);
+      border-inline-end: 1px solid var(--border);
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .tool-btn {
+      width: 100%;
+      text-align: start;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-btn:hover { background: var(--accent-soft); }
+    .tool-btn.active {
+      background: #fff;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* Center Stage */
+    .tools-stage {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .panel-card h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .row-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    textarea, input[type="text"], select {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+
+    .preview-box {
+      border: 1px dashed var(--border);
+      background: #fafafa;
+      border-radius: 4px;
+      padding: 14px;
+      min-height: 120px;
+      max-height: 360px;
+      overflow: auto;
+    }
+    .preview-box table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+    }
+    .preview-box th, .preview-box td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .preview-box th { background: #f1f5f9; }
+    .preview-box img { max-width: 180px; margin: 4px; border-radius: 4px; border: 1px solid #cbd5e1; }
+
+    /* Status Bar */
+    .statusbar {
+      height: 26px;
+      background: #f3f2f1;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11.5px;
+      color: #4b5563;
+      flex-shrink: 0;
+    }
+
+    @media print {
+      .titlebar, .ribbon-tabs, .tools-sidebar, .statusbar, .no-print { display: none !important; }
+      body, html, .app-shell, .workspace, .tools-stage {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .panel-card { border: none; box-shadow: none; padding: 0; }
+      .preview-box { border: none; max-height: none; overflow: visible; background: #fff; }
+      .print-img { max-width: 100% !important; max-height: 980px !important; page-break-after: always; display: block; margin: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <div class="qat">
+        <a href="index.html" title="خانه">🏠</a>
+      </div>
+      <div class="doc-title">Ali Office — ابزارها و مبدل‌ها</div>
+      <div class="top-actions">
+        <button onclick="toggleDir()" id="dirBtn">EN / LTR</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (5 Main Tabs) -->
+    <div class="ribbon-tabs">
+      <a href="index.html" class="ribbon-tab" style="text-decoration:none;">خانه</a>
+      <a href="word.html" class="ribbon-tab" style="text-decoration:none;">ورد</a>
+      <a href="excel.html" class="ribbon-tab" style="text-decoration:none;">اکسل</a>
+      <a href="slides.html" class="ribbon-tab" style="text-decoration:none;">پاورپوینت</a>
+      <a href="pdf.html" class="ribbon-tab" style="text-decoration:none;">PDF</a>
+      <button class="ribbon-tab active">ابزارها</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <div class="tools-sidebar">
+        <div class="cat-label">تبدیل اسناد و PDF</div>
+        <button class="tool-btn active" onclick="selectTool('word2pdf', this)">📄 ورد / متن به PDF</button>
+        <button class="tool-btn" onclick="selectTool('img2pdf', this)">🖼 تصاویر به PDF</button>
+        <button class="tool-btn" onclick="selectTool('txt2word', this)">📝 متن ساده به Word (.doc)</button>
+        <button class="tool-btn" onclick="selectTool('html2txt', this)">✂ HTML / Word به متن (TXT)</button>
+
+        <div class="cat-label">تبدیل داده‌ها (Excel / JSON)</div>
+        <button class="tool-btn" onclick="selectTool('csv2pdf', this)">📊 اکسل (CSV) به جدول و PDF</button>
+        <button class="tool-btn" onclick="selectTool('csv2json', this)">🔄 CSV به JSON</button>
+        <button class="tool-btn" onclick="selectTool('json2csv', this)">🔁 JSON به CSV (Excel)</button>
+
+        <div class="cat-label">تبدیل تصاویر و متن</div>
+        <button class="tool-btn" onclick="selectTool('imgfmt', this)">🎨 تبدیل فرمت تصویر (PNG/JPG/WebP)</button>
+        <button class="tool-btn" onclick="selectTool('md2html', this)">📋 Markdown به HTML / PDF</button>
+        <button class="tool-btn" onclick="selectTool('texttools', this)">🔤 ابزارهای متن و آمار</button>
+      </div>
+
+      <div class="tools-stage" id="toolsStage"></div>
+    </div>
+
+    <div class="statusbar">
+      <span id="statusText">آماده — همه تبدیل‌ها به‌صورت آفلاین داخل برنامه انجام می‌شوند.</span>
+      <span>Ali Office Converters</span>
+    </div>
+  </div>
+
+  <script>
+    let currentTool = 'word2pdf';
+    let loadedImgs = [];
+
+    function setStatus(msg) {
+      document.getElementById('statusText').textContent = msg;
+    }
+
+    function toggleDir() {
+      const html = document.documentElement;
+      const isRtl = html.dir === 'rtl';
+      html.dir = isRtl ? 'ltr' : 'rtl';
+      html.lang = isRtl ? 'en' : 'fa';
+      document.getElementById('dirBtn').textContent = isRtl ? 'FA / RTL' : 'EN / LTR';
+    }
+
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function selectTool(id, btn) {
+      currentTool = id;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTool();
+    }
+
+    function renderTool() {
+      const s = document.getElementById('toolsStage');
+      if (currentTool === 'word2pdf') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل Word / HTML / متن به PDF</h2>
+            <p class="panel-desc no-print">یک فایل .doc / .html / .txt انتخاب کنید یا متن خود را وارد کرده و با دکمه چاپ / ذخیره به PDF خروجی بگیرید.</p>
+            <div class="row-controls no-print">
+              <input type="file" accept=".txt,.html,.htm,.doc,.md" onchange="loadTextInto('w2pInput', event)" />
+              <button class="btn-primary" onclick="updateWord2PdfPreview(); window.print();">چاپ / ذخیره به PDF</button>
+              <button class="btn-secondary" onclick="updateWord2PdfPreview()">پیش‌نمایش</button>
+            </div>
+            <textarea class="no-print" id="w2pInput" placeholder="متن یا کد HTML خود را اینجا بنویسید..."><h1>عنوان سند</h1><p>متن نمونه برای تبدیل به PDF با پشتیبانی کامل از زبان فارسی.</p></textarea>
+            <div class="preview-box" id="w2pPreview"><h1>عنوان سند</h1><p>متن نمونه برای تبدیل به PDF با پشتیبانی کامل از زبان فارسی.</p></div>
+          </div>`;
+      } else if (currentTool === 'img2pdf') {
+        loadedImgs = [];
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل چند تصویر به PDF</h2>
+            <p class="panel-desc no-print">یک یا چند تصویر (JPG, PNG, WebP) انتخاب کنید و خروجی A4 چندصفحه‌ای بگیرید.</p>
+            <div class="row-controls no-print">
+              <input type="file" accept="image/*" multiple onchange="handleMultiImg(event)" />
+              <button class="btn-primary" onclick="window.print()">ساخت و ذخیره PDF</button>
+              <button class="btn-secondary" onclick="loadedImgs=[]; document.getElementById('i2pPreview').innerHTML='';">پاک کردن</button>
+            </div>
+            <div class="preview-box" id="i2pPreview">هنوز تصویری انتخاب نشده است.</div>
+          </div>`;
+      } else if (currentTool === 'txt2word') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل متن ساده به Word (.doc)</h2>
+            <p class="panel-desc">متن فارسی یا انگلیسی خود را وارد کنید تا به‌صورت فایل قابل باز شدن در Microsoft Word دانلود شود.</p>
+            <input type="text" id="t2wTitle" placeholder="نام فایل (بدون پسوند)" value="document" />
+            <textarea id="t2wInput" placeholder="متن خود را اینجا وارد کنید..."></textarea>
+            <div class="row-controls">
+              <button class="btn-primary" onclick="convertTxtToWord()">دانلود فایل Word (.doc)</button>
+            </div>
+          </div>`;
+      } else if (currentTool === 'html2txt') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>استخراج متن ساده (HTML / Word → TXT)</h2>
+            <p class="panel-desc">تمام تگ‌های HTML را حذف می‌کند و متن خالص را برای دانلود آماده می‌کند.</p>
+            <div class="row-controls">
+              <input type="file" accept=".html,.htm,.doc,.xml" onchange="loadTextInto('h2tInput', event)" />
+              <button class="btn-primary" onclick="convertHtmlToTxt()">استخراج متن</button>
+              <button class="btn-secondary" onclick="downloadFile('extracted.txt', document.getElementById('h2tOut').value, 'text/plain;charset=utf-8')">دانلود TXT</button>
+            </div>
+            <textarea id="h2tInput" placeholder="کد HTML یا فایل ورد متنی را اینجا قرار دهید..."></textarea>
+            <textarea id="h2tOut" placeholder="خروجی متن ساده اینجا نمایش داده می‌شود..."></textarea>
+          </div>`;
+      } else if (currentTool === 'csv2pdf') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل اکسل (CSV) به جدول و PDF</h2>
+            <p class="panel-desc no-print">فایل CSV خود را بارگذاری کنید یا داده را با کاما جدا کنید.</p>
+            <div class="row-controls no-print">
+              <input type="file" accept=".csv,.txt" onchange="loadTextInto('c2pInput', event)" />
+              <button class="btn-secondary" onclick="renderCsvTable()">ساخت جدول</button>
+              <button class="btn-primary" onclick="renderCsvTable(); window.print();">ذخیره / چاپ PDF</button>
+            </div>
+            <textarea class="no-print" id="c2pInput">نام,سمت,امتیاز
+علی,مدیر پروژه,98
+سارا,طراح UI,95
+رضا,برنامه‌نویس,92</textarea>
+            <div class="preview-box" id="c2pPreview"></div>
+          </div>`;
+        renderCsvTable();
+      } else if (currentTool === 'csv2json') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل CSV به JSON</h2>
+            <div class="row-controls">
+              <input type="file" accept=".csv,.txt" onchange="loadTextInto('c2jIn', event)" />
+              <button class="btn-primary" onclick="convertCsvToJson()">تبدیل</button>
+              <button class="btn-secondary" onclick="downloadFile('data.json', document.getElementById('c2jOut').value, 'application/json')">دانلود JSON</button>
+            </div>
+            <textarea id="c2jIn">name,role,score
+Ali,Lead,98
+Sara,Design,95</textarea>
+            <textarea id="c2jOut" placeholder="خروجی JSON..."></textarea>
+          </div>`;
+      } else if (currentTool === 'json2csv') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل JSON به CSV (اکسل)</h2>
+            <div class="row-controls">
+              <input type="file" accept=".json,.txt" onchange="loadTextInto('j2cIn', event)" />
+              <button class="btn-primary" onclick="convertJsonToCsv()">تبدیل</button>
+              <button class="btn-secondary" onclick="downloadFile('data.csv', document.getElementById('j2cOut').value, 'text/csv;charset=utf-8')">دانلود CSV</button>
+            </div>
+            <textarea id="j2cIn">[{"name":"Ali","score":98},{"name":"Sara","score":95}]</textarea>
+            <textarea id="j2cOut" placeholder="خروجی CSV..."></textarea>
+          </div>`;
+      } else if (currentTool === 'imgfmt') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل فرمت تصویر (PNG / JPG / WebP)</h2>
+            <p class="panel-desc">یک تصویر انتخاب کنید، فرمت خروجی و کیفیت را مشخص کنید و مستقیم دانلود کنید.</p>
+            <div class="row-controls">
+              <input type="file" id="imgConvFile" accept="image/*" />
+              <select id="imgConvFmt">
+                <option value="image/png">PNG</option>
+                <option value="image/jpeg">JPG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+              <select id="imgConvQual">
+                <option value="0.92">کیفیت بالا (92%)</option>
+                <option value="0.75">متوسط (75%)</option>
+                <option value="0.5">کم‌حجم (50%)</option>
+              </select>
+              <button class="btn-primary" onclick="convertImageFormat()">تبدیل و دانلود</button>
+            </div>
+            <div class="preview-box" id="imgConvStatus">تصویری انتخاب نشده است.</div>
+          </div>`;
+      } else if (currentTool === 'md2html') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>تبدیل Markdown به HTML / PDF</h2>
+            <div class="row-controls no-print">
+              <button class="btn-secondary" onclick="convertMd()">پیش‌نمایش</button>
+              <button class="btn-primary" onclick="convertMd(); window.print();">چاپ / PDF</button>
+              <button class="btn-secondary" onclick="convertMd(); downloadFile('document.html', document.getElementById('mdOut').innerHTML, 'text/html;charset=utf-8')">دانلود HTML</button>
+            </div>
+            <textarea class="no-print" id="mdIn"># عنوان اصلی
+## زیرتیتر
+این یک **متن پررنگ** و *کج* است.
+- مورد اول
+- مورد دوم</textarea>
+            <div class="preview-box" id="mdOut"></div>
+          </div>`;
+        convertMd();
+      } else if (currentTool === 'texttools') {
+        s.innerHTML = `
+          <div class="panel-card">
+            <h2>ابزارهای متن و آمار سریع</h2>
+            <textarea id="ttIn" oninput="updateTextStats()" placeholder="متن خود را اینجا وارد کنید..."></textarea>
+            <div class="row-controls">
+              <button class="btn-secondary" onclick="ttTransform('upper')">UPPERCASE</button>
+              <button class="btn-secondary" onclick="ttTransform('lower')">lowercase</button>
+              <button class="btn-secondary" onclick="ttTransform('trim')">حذف فاصله اضافه</button>
+              <button class="btn-secondary" onclick="ttTransform('dedup')">حذف خطوط تکراری</button>
+            </div>
+            <div class="preview-box" id="ttStats">کلمات: 0 | کاراکتر: 0 | خطوط: 0</div>
+          </div>`;
+      }
+    }
+
+    function loadTextInto(targetId, e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById(targetId).value = r.result; setStatus('فایل بارگذاری شد: ' + f.name); };
+      r.readAsText(f);
+    }
+
+    function updateWord2PdfPreview() {
+      const val = document.getElementById('w2pInput').value;
+      const isHtml = /<[a-z][\s\S]*>/i.test(val);
+      document.getElementById('w2pPreview').innerHTML = isHtml ? val : val.replace(/\n/g, '<br/>');
+      setStatus('پیش‌نمایش PDF آماده است.');
+    }
+
+    function handleMultiImg(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      loadedImgs = [];
+      let done = 0;
+      files.forEach(f => {
+        const r = new FileReader();
+        r.onload = () => {
+          loadedImgs.push(r.result);
+          done++;
+          if (done === files.length) {
+            document.getElementById('i2pPreview').innerHTML = loadedImgs.map(src => `<img class="print-img" src="${src}" />`).join('');
+            setStatus(`${loadedImgs.length} تصویر آماده تبدیل به PDF شد.`);
+          }
+        };
+        r.readAsDataURL(f);
+      });
+    }
+
+    function convertTxtToWord() {
+      const name = (document.getElementById('t2wTitle').value.trim() || 'document') + '.doc';
+      const txt = document.getElementById('t2wInput').value.replace(/\n/g, '<br/>');
+      const html = `<!DOCTYPE html><html dir="${document.documentElement.dir}"><head><meta charset="utf-8"></head><body>${txt}</body></html>`;
+      downloadFile(name, html, 'application/msword');
+      setStatus('فایل Word دانلود شد: ' + name);
+    }
+
+    function convertHtmlToTxt() {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = document.getElementById('h2tInput').value;
+      document.getElementById('h2tOut').value = tmp.innerText || tmp.textContent || '';
+      setStatus('متن ساده استخراج شد.');
+    }
+
+    function renderCsvTable() {
+      const raw = document.getElementById('c2pInput').value.trim();
+      const lines = raw.split(/\r?\n/).filter(Boolean);
+      if (!lines.length) { document.getElementById('c2pPreview').innerHTML = ''; return; }
+      let html = '<table>';
+      lines.forEach((line, idx) => {
+        const cols = line.split(',');
+        const tag = idx === 0 ? 'th' : 'td';
+        html += '<tr>' + cols.map(c => `<${tag}>${c.trim().replace(/^"|"$/g, '')}</${tag}>`).join('') + '</tr>';
+      });
+      html += '</table>';
+      document.getElementById('c2pPreview').innerHTML = html;
+      setStatus('جدول CSV آماده شد.');
+    }
+
+    function convertCsvToJson() {
+      const lines = document.getElementById('c2jIn').value.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return;
+      const headers = lines[0].split(',').map(h => h.trim());
+      const out = lines.slice(1).map(l => {
+        const vals = l.split(',');
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (vals[i] || '').trim());
+        return obj;
+      });
+      document.getElementById('c2jOut').value = JSON.stringify(out, null, 2);
+      setStatus('تبدیل CSV به JSON انجام شد.');
+    }
+
+    function convertJsonToCsv() {
+      try {
+        const arr = JSON.parse(document.getElementById('j2cIn').value);
+        if (!Array.isArray(arr) || !arr.length) throw new Error();
+        const keys = Object.keys(arr[0]);
+        const rows = [keys.join(',')].concat(arr.map(o => keys.map(k => `"${String(o[k] ?? '').replace(/"/g,'""')}"`).join(',')));
+        document.getElementById('j2cOut').value = rows.join('\n');
+        setStatus('تبدیل JSON به CSV انجام شد.');
+      } catch {
+        setStatus('خطا: فرمت JSON معتبر نیست.');
+      }
+    }
+
+    function convertImageFormat() {
+      const fileInput = document.getElementById('imgConvFile');
+      const file = fileInput.files[0];
+      if (!file) { setStatus('ابتدا یک تصویر انتخاب کنید.'); return; }
+      const mime = document.getElementById('imgConvFmt').value;
+      const qual = parseFloat(document.getElementById('imgConvQual').value);
+      const ext = mime.split('/')[1].replace('jpeg', 'jpg');
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          canvas.toBlob(blob => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = file.name.replace(/\.[^.]+$/, '') + '.' + ext;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            document.getElementById('imgConvStatus').textContent = `تبدیل شد: ${img.width}×${img.height} (${ext.toUpperCase()})`;
+            setStatus('تصویر تبدیل و دانلود شد.');
+          }, mime, qual);
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function convertMd() {
+      const md = document.getElementById('mdIn').value;
+      const html = md
+        .replace(/^### (.*)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+        .replace(/^# (.*)$/gm, '<h1>$1</h1>')
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/\*(.*?)\*/g, '<i>$1</i>')
+        .replace(/^- (.*)$/gm, '<li>$1</li>')
+        .replace(/\n/g, '<br/>');
+      document.getElementById('mdOut').innerHTML = html;
+      setStatus('Markdown تبدیل شد.');
+    }
+
+    function updateTextStats() {
+      const t = document.getElementById('ttIn').value;
+      const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+      const lines = t ? t.split(/\r?\n/).length : 0;
+      document.getElementById('ttStats').textContent = `کلمات: ${words} | کاراکتر: ${t.length} | خطوط: ${lines}`;
+    }
+
+    function ttTransform(kind) {
+      const el = document.getElementById('ttIn');
+      if (kind === 'upper') el.value = el.value.toUpperCase();
+      if (kind === 'lower') el.value = el.value.toLowerCase();
+      if (kind === 'trim') el.value = el.value.replace(/[ \t]+/g, ' ').trim();
+      if (kind === 'dedup') el.value = Array.from(new Set(el.value.split(/\r?\n/))).join('\n');
+      updateTextStats();
+    }
+
+    renderTool();
+  </script>
+</body>
+</html>
