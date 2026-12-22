@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali Office - Excel Pro</title>
+  <title>Ali Office - Excel</title>
   <style>
     :root {
       --accent: #107c41;
@@ -40,7 +40,7 @@
       width: 100vw;
     }
 
-    /* Title Bar */
+    /* 1. Title Bar */
     .titlebar {
       height: 36px;
       background: var(--accent);
@@ -92,7 +92,7 @@
     }
     .top-actions button:hover { background: rgba(255,255,255,0.22); }
 
-    /* Ribbon Tabs */
+    /* 2. Ribbon Tabs */
     .ribbon-tabs {
       height: 30px;
       background: var(--bg-app);
@@ -136,7 +136,7 @@
     }
     .ribbon-tab.file-tab:hover { background: var(--accent-hover); }
 
-    /* Ribbon Panel */
+    /* 3. Ribbon Panel */
     .ribbon-panel {
       height: 86px;
       background: var(--bg-ribbon);
@@ -207,7 +207,7 @@
       background: #fff;
     }
 
-    /* Formula Bar */
+    /* 4. Formula Bar */
     .formula-bar {
       height: 30px;
       background: #fff;
@@ -247,7 +247,7 @@
     }
     .fx-input:focus { border-color: var(--accent); }
 
-    /* Spreadsheet Grid */
+    /* 5. Spreadsheet Grid */
     .excel-grid-wrap {
       flex: 1;
       overflow: auto;
@@ -315,7 +315,7 @@
       border-bottom: 2px solid #9ca3af;
     }
 
-    /* Sheet Tabs Bar */
+    /* 6. Sheet Tabs Bar */
     .sheet-bar {
       height: 30px;
       background: #f3f2f1;
@@ -344,7 +344,7 @@
       border-bottom-color: var(--accent);
     }
 
-    /* Status Bar */
+    /* 7. Status Bar */
     .statusbar {
       height: 26px;
       background: #f3f2f1;
@@ -368,7 +368,7 @@
       position: absolute;
       top: 66px;
       inset-inline-start: 8px;
-      width: 220px;
+      width: 230px;
       background: #fff;
       border: 1px solid var(--border);
       box-shadow: 0 8px 20px rgba(0,0,0,0.18);
@@ -400,7 +400,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 440px;
+      width: 460px;
       max-width: 94vw;
       background: #fff;
       border-radius: 6px;
@@ -422,12 +422,12 @@
     .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 3px; padding: 6px 22px; cursor: pointer; font-weight: 600; }
     .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 18px; cursor: pointer; }
 
-    /* Bar Chart inside modal */
+    /* Bar Chart */
     .chart-bars {
       display: flex;
       align-items: flex-end;
       gap: 10px;
-      height: 180px;
+      height: 190px;
       padding: 12px;
       border: 1px solid var(--border-light);
       background: #fafafa;
@@ -465,7 +465,7 @@
     <div class="titlebar">
       <div class="qat">
         <a href="index.html" title="Home">🏠</a>
-        <button title="Export CSV" onclick="exportCsv()">💾</button>
+        <button title="Save (.xlsx) — Ctrl+S" onclick="saveAsXlsx()">💾</button>
         <button title="Set Password" onclick="openPwdModal()">🔒</button>
         <button title="Print" onclick="window.print()">🖨️</button>
       </div>
@@ -484,7 +484,8 @@
     <div class="file-menu" id="fileMenu">
       <button onclick="newWorkbook(); closeFileMenu();">New Workbook</button>
       <button onclick="document.getElementById('csvLoader').click(); closeFileMenu();">Import CSV...</button>
-      <button onclick="exportCsv(); closeFileMenu();">Export CSV (Excel)</button>
+      <button onclick="saveAsXlsx(); closeFileMenu();"><b>Save as Excel (.xlsx) ★</b></button>
+      <button onclick="exportCsv(); closeFileMenu();">Export CSV</button>
       <button onclick="exportJson(); closeFileMenu();">Export JSON</button>
       <hr />
       <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
@@ -565,10 +566,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ali_office_excel_pro_v1';
+    const STORAGE_KEY = 'ali_office_excel_pro_v2';
     const COLS = 12, ROWS = 30;
 
     let bookName = 'Book1';
+    let currentXlsxPath = null;
     let activeTab = 'home';
     let currentZoom = 100;
     let showGridlines = true;
@@ -728,9 +730,10 @@
           <div class="r-group">
             <div class="r-items">
               <button class="r-btn big" onclick="document.getElementById('csvLoader').click()"><span class="ico">📂</span>Import CSV</button>
+              <button class="r-btn big" onclick="saveAsXlsx()"><span class="ico">💾</span>Save .xlsx</button>
               <button class="r-btn big" onclick="exportCsv()"><span class="ico">⬇</span>Export CSV</button>
             </div>
-            <div class="r-label">CSV Data</div>
+            <div class="r-label">Data</div>
           </div>`;
       } else if (activeTab === 'review') {
         p.innerHTML = `
@@ -1009,7 +1012,7 @@
     }
 
     function openChart() {
-      const { col, colIdx } = splitRef(selectedCell);
+      const { col } = splitRef(selectedCell);
       const s = sheets[activeSheetIdx];
       const data = [];
       for (let r = 2; r <= ROWS; r++) {
@@ -1075,8 +1078,38 @@
     }
     function newWorkbook() {
       if (!confirm('Create a new blank workbook?')) return;
-      sheets = [{ name: 'Sheet1', raw: {}, styles: {} }]; activeSheetIdx = 0; selectedCell = 'A1';
+      sheets = [{ name: 'Sheet1', raw: {}, styles: {} }];
+      activeSheetIdx = 0; selectedCell = 'A1'; currentXlsxPath = null;
       scheduleSave(); renderGrid();
+    }
+
+    async function saveAsXlsx() {
+      const s = sheets[activeSheetIdx];
+      const rows = [];
+      for (let r = 1; r <= ROWS; r++) {
+        const line = [];
+        for (let c = 0; c < COLS; c++) {
+          line.push(evalFormula(s.raw[colName(c) + r] || '', s.raw));
+        }
+        rows.push(line);
+      }
+
+      if (window.aliOffice && window.aliOffice.exportXlsx) {
+        const res = await window.aliOffice.exportXlsx({
+          defaultName: `${bookName}.xlsx`,
+          sheetName: s.name,
+          rows,
+          existingPath: currentXlsxPath
+        });
+        if (res) {
+          currentXlsxPath = res.path;
+          bookName = res.name.replace(/\.xlsx$/i, '');
+          document.getElementById('docTitle').textContent = `${bookName} - Excel`;
+          document.getElementById('saveState').textContent = 'Saved (.xlsx)';
+        }
+      } else {
+        exportCsv();
+      }
     }
 
     function exportCsv() {
@@ -1140,6 +1173,13 @@
     function toggleFileMenu(e) { e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
     function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
     document.addEventListener('click', closeFileMenu);
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveAsXlsx();
+      }
+    });
 
     function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
     function closePwdModal() { document.getElementById('pwdModal').classList.remove('open'); }
