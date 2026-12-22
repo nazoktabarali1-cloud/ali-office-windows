@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali Office - PowerPoint Pro</title>
+  <title>Ali Office - PowerPoint</title>
   <style>
     :root {
       --accent: #c43e1c;
@@ -42,7 +42,7 @@
       width: 100vw;
     }
 
-    /* Title Bar */
+    /* 1. Title Bar */
     .titlebar {
       height: 36px;
       background: var(--accent);
@@ -94,7 +94,7 @@
     }
     .top-actions button:hover { background: rgba(255,255,255,0.22); }
 
-    /* Ribbon Tabs */
+    /* 2. Ribbon Tabs */
     .ribbon-tabs {
       height: 30px;
       background: var(--bg-app);
@@ -138,7 +138,7 @@
     }
     .ribbon-tab.file-tab:hover { background: var(--accent-hover); }
 
-    /* Ribbon Panel */
+    /* 3. Ribbon Panel */
     .ribbon-panel {
       height: 86px;
       background: var(--bg-ribbon);
@@ -215,7 +215,7 @@
       background: #fff;
     }
 
-    /* Main Workspace */
+    /* 4. Main Workspace */
     .workspace {
       flex: 1;
       display: flex;
@@ -225,7 +225,7 @@
 
     /* Left Thumbnails */
     .slides-thumbs {
-      width: 186px;
+      width: 190px;
       background: var(--bg-panel);
       border-inline-end: 1px solid var(--border);
       overflow-y: auto;
@@ -413,7 +413,7 @@
 
     /* Right Inspector */
     .slides-inspector {
-      width: 218px;
+      width: 222px;
       background: var(--bg-panel);
       border-inline-start: 1px solid var(--border);
       padding: 12px;
@@ -436,7 +436,7 @@
     .ins-presets { display: flex; gap: 6px; flex-wrap: wrap; }
     .swatch { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #9ca3af; cursor: pointer; }
 
-    /* Status Bar */
+    /* 5. Status Bar */
     .statusbar {
       height: 26px;
       background: #f3f2f1;
@@ -460,7 +460,7 @@
       position: absolute;
       top: 66px;
       inset-inline-start: 8px;
-      width: 220px;
+      width: 240px;
       background: #fff;
       border: 1px solid var(--border);
       box-shadow: 0 8px 20px rgba(0,0,0,0.18);
@@ -511,13 +511,14 @@
     .modal-body input[type="password"] { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 3px; padding: 0 8px; }
     .modal-warn { font-size: 11px; color: #6b7280; line-height: 1.45; }
     .modal-ftr { display: flex; justify-content: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-light); }
-    .btn-primary { background: #4b5563; color: #fff; border: none; border-radius: 3px; padding: 6px 24px; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 3px; padding: 6px 24px; cursor: pointer; font-weight: 600; }
     .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 20px; cursor: pointer; }
 
     /* Slideshow Overlay */
     @keyframes fxFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes fxSlide { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes fxZoom { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    @keyframes animRise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
     .present-overlay {
       display: none;
@@ -547,6 +548,8 @@
     .present-slide.fx-fade { animation: fxFade 0.45s ease; }
     .present-slide.fx-slide { animation: fxSlide 0.45s ease; }
     .present-slide.fx-zoom { animation: fxZoom 0.45s ease; }
+    .present-slide.anim-on h1 { animation: animRise 0.55s ease; }
+    .present-slide.anim-on .p-body { animation: animRise 0.75s ease; }
     .present-slide h1 { font-size: 42px; }
     .present-slide .p-body { font-size: 24px; line-height: 1.5; }
     .present-controls {
@@ -578,7 +581,7 @@
     <div class="titlebar">
       <div class="qat">
         <a href="index.html" title="Home">🏠</a>
-        <button title="Save (.json)" onclick="exportJson()">💾</button>
+        <button title="Save (.pptx) — Ctrl+S" onclick="saveAsPptx()">💾</button>
         <button title="Undo" onclick="document.execCommand('undo')">↶</button>
         <button title="Redo" onclick="document.execCommand('redo')">↷</button>
         <button title="Start From Beginning" onclick="startPresent(0)">▶</button>
@@ -599,7 +602,8 @@
     <div class="file-menu" id="fileMenu">
       <button onclick="newDeck(); closeFileMenu();">New Presentation</button>
       <button onclick="document.getElementById('fileLoader').click(); closeFileMenu();">Open (.json)...</button>
-      <button onclick="exportJson(); closeFileMenu();">Save (.json)</button>
+      <button onclick="saveAsPptx(); closeFileMenu();"><b>Save as PowerPoint (.pptx) ★</b></button>
+      <button onclick="exportJson(); closeFileMenu();">Export Project (.json)</button>
       <hr />
       <button onclick="startPresent(0); closeFileMenu();">Start Slideshow</button>
       <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
@@ -632,7 +636,7 @@
           </div>
         </div>
         <div class="notes-bar" id="notesBar">
-          <textarea id="slideNotes" placeholder="Click to add notes" oninput="saveCurrentSlide()"></textarea>
+          <textarea id="slideNotes" placeholder="Click to add speaker notes..." oninput="saveCurrentSlide()"></textarea>
         </div>
       </div>
 
@@ -675,6 +679,9 @@
             <option value="slide">Slide</option>
             <option value="zoom">Zoom</option>
           </select>
+        </div>
+        <div class="ins-group">
+          <label><input type="checkbox" id="slideAnimate" checked onchange="saveCurrentSlide()" /> Animate text entrance</label>
         </div>
         <div class="ins-group">
           <button class="r-btn" style="border:1px solid var(--border);background:#fff;" onclick="applyBgToAll()">Apply Background to All</button>
@@ -737,9 +744,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ali_office_slides_pro_v1';
+    const STORAGE_KEY = 'ali_office_slides_pro_v2';
     let activeTab = 'home';
     let deckName = 'Presentation1';
+    let currentPptxPath = null;
     let currentZoom = 100;
     let docPassword = '';
     let presentIdx = 0;
@@ -752,8 +760,8 @@
     let penSize = 3;
 
     let slides = [
-      { title: 'Presentation Title', body: 'Subtitle or presenter name', body2: '', layout: 'title', notes: 'Welcome remarks...', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'fade' },
-      { title: 'Agenda', body: '<ul><li>Overview &amp; Goals</li><li>Key Metrics</li><li>Next Steps</li></ul>', body2: '', layout: 'content', notes: '', bg: '#f8fafc', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'slide' }
+      { title: 'Presentation Title', body: 'Press Ctrl+S anytime to save a real .pptx file', body2: '', layout: 'title', notes: 'Welcome remarks...', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'fade', animate: true },
+      { title: 'Agenda', body: '<ul><li>Overview &amp; Goals</li><li>Key Metrics</li><li>Next Steps</li></ul>', body2: '', layout: 'content', notes: '', bg: '#f8fafc', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'slide', animate: true }
     ];
     let activeIdx = 0;
 
@@ -763,6 +771,7 @@
       { id: 'draw', label: 'Draw' },
       { id: 'design', label: 'Design' },
       { id: 'transitions', label: 'Transitions' },
+      { id: 'animations', label: 'Animations' },
       { id: 'slideshow', label: 'Slide Show' },
       { id: 'review', label: 'Review' },
       { id: 'view', label: 'View' }
@@ -912,6 +921,15 @@
             </div>
             <div class="r-label">Transition to This Slide</div>
           </div>`;
+      } else if (activeTab === 'animations') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setSlideAnimate(true)"><span class="ico">✨</span>Enable Rise</button>
+              <button class="r-btn big" onclick="setSlideAnimate(false)"><span class="ico">○</span>None</button>
+            </div>
+            <div class="r-label">Entrance Animation</div>
+          </div>`;
       } else if (activeTab === 'slideshow') {
         p.innerHTML = `
           <div class="r-group">
@@ -987,6 +1005,7 @@
       document.getElementById('slideOpacity').value = cur.opacity ?? 100;
       document.getElementById('slideOpacityVal').textContent = (cur.opacity ?? 100) + '%';
       document.getElementById('slideTransition').value = cur.transition || 'none';
+      document.getElementById('slideAnimate').checked = cur.animate !== false;
       document.getElementById('slideLayoutSel').value = cur.layout || 'content';
 
       document.getElementById('slideImageWrap').innerHTML = cur.img ? `<img src="${cur.img}" alt="slide image" />` : '';
@@ -1004,6 +1023,7 @@
       cur.body2 = document.getElementById('slideBody2').innerHTML;
       cur.notes = document.getElementById('slideNotes').value;
       cur.transition = document.getElementById('slideTransition').value;
+      cur.animate = document.getElementById('slideAnimate').checked;
       const thumb = document.querySelectorAll('.thumb-card')[activeIdx];
       if (thumb) {
         thumb.querySelector('.thumb-title').textContent = cur.title || 'Untitled';
@@ -1043,9 +1063,10 @@
       scheduleSave(); renderSlides();
     }
     function setTransition(t) { slides[activeIdx].transition = t; scheduleSave(); renderSlides(); }
+    function setSlideAnimate(val) { slides[activeIdx].animate = val; scheduleSave(); renderSlides(); }
 
     function addSlide() {
-      slides.push({ title: 'Slide ' + (slides.length + 1), body: '<ul><li>New point</li></ul>', body2: '', layout: 'content', notes: '', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'fade' });
+      slides.push({ title: 'Slide ' + (slides.length + 1), body: '<ul><li>New point</li></ul>', body2: '', layout: 'content', notes: '', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'fade', animate: true });
       activeIdx = slides.length - 1;
       scheduleSave(); renderSlides();
     }
@@ -1140,6 +1161,7 @@
 
     // ---------- Slideshow ----------
     function startPresent(idx) {
+      saveCurrentSlide();
       presentIdx = idx || 0;
       document.getElementById('presentOverlay').classList.add('open');
       renderPresent();
@@ -1150,6 +1172,7 @@
       box.className = 'present-slide';
       void box.offsetWidth;
       if (s.transition && s.transition !== 'none') box.classList.add('fx-' + s.transition);
+      if (s.animate !== false) box.classList.add('anim-on');
       box.style.background = s.bg || '#fff';
       document.getElementById('presentTitle').style.color = s.textColor || '#111827';
       document.getElementById('presentBody').style.color = s.textColor || '#374151';
@@ -1162,11 +1185,45 @@
     function prevPresent() { if (presentIdx > 0) { presentIdx--; renderPresent(); } }
     function exitPresent() { document.getElementById('presentOverlay').classList.remove('open'); }
     document.addEventListener('keydown', e => {
-      if (!document.getElementById('presentOverlay').classList.contains('open')) return;
-      if (e.key === 'Escape') exitPresent();
-      if (e.key === 'ArrowRight' || e.key === ' ') nextPresent();
-      if (e.key === 'ArrowLeft') prevPresent();
+      if (document.getElementById('presentOverlay').classList.contains('open')) {
+        if (e.key === 'Escape') exitPresent();
+        if (e.key === 'ArrowRight' || e.key === ' ') nextPresent();
+        if (e.key === 'ArrowLeft') prevPresent();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveAsPptx();
+      }
     });
+
+    // ---------- Export Real PPTX ----------
+    async function saveAsPptx() {
+      saveCurrentSlide();
+      const payloadSlides = slides.map(s => ({
+        title: s.title || '',
+        bodyText: stripTags((s.body || '') + (s.layout === 'twocol' && s.body2 ? '\n' + s.body2 : '')),
+        notes: s.notes || '',
+        bg: s.bg || '#ffffff',
+        textColor: s.textColor || '#111827'
+      }));
+
+      if (window.aliOffice && window.aliOffice.exportPptx) {
+        const res = await window.aliOffice.exportPptx({
+          defaultName: `${deckName}.pptx`,
+          slides: payloadSlides,
+          existingPath: currentPptxPath
+        });
+        if (res) {
+          currentPptxPath = res.path;
+          deckName = res.name.replace(/\.pptx$/i, '');
+          document.getElementById('docTitle').textContent = `${deckName} - PowerPoint`;
+          document.getElementById('saveState').textContent = 'Saved (.pptx)';
+        }
+      } else {
+        exportJson();
+      }
+    }
 
     // ---------- Helpers ----------
     function showDeckStats() {
@@ -1195,10 +1252,12 @@
     }
     function newDeck() {
       if (!confirm('Create a new presentation?')) return;
-      slides = [{ title: 'New Presentation', body: 'Subtitle', body2: '', layout: 'title', notes: '', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'fade' }];
+      currentPptxPath = null;
+      slides = [{ title: 'New Presentation', body: 'Subtitle', body2: '', layout: 'title', notes: '', bg: '#ffffff', textColor: '#111827', opacity: 100, img: '', drawing: '', transition: 'fade', animate: true }];
       activeIdx = 0; scheduleSave(); renderSlides();
     }
     function exportJson() {
+      saveCurrentSlide();
       const blob = new Blob([JSON.stringify(slides, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = `${deckName}.json`; a.click(); URL.revokeObjectURL(a.href);
