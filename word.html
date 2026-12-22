@@ -12,6 +12,7 @@
       --bg-app: #f3f2f1;
       --bg-ribbon: #ffffff;
       --bg-workspace: #e6e6e6;
+      --bg-panel: #f8f9fa;
       --border: #d1d5db;
       --border-light: #e5e7eb;
       --text: #1f2937;
@@ -41,7 +42,7 @@
       width: 100vw;
     }
 
-    /* Title Bar */
+    /* 1. Title Bar */
     .titlebar {
       height: 36px;
       background: var(--accent);
@@ -93,7 +94,7 @@
     }
     .top-actions button:hover { background: rgba(255,255,255,0.22); }
 
-    /* Ribbon Tabs */
+    /* 2. Ribbon Tabs */
     .ribbon-tabs {
       height: 30px;
       background: var(--bg-app);
@@ -104,6 +105,7 @@
       gap: 2px;
       user-select: none;
       flex-shrink: 0;
+      overflow-x: auto;
     }
 
     .ribbon-tab {
@@ -115,6 +117,7 @@
       cursor: pointer;
       border-top-left-radius: 4px;
       border-top-right-radius: 4px;
+      white-space: nowrap;
     }
     .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
     .ribbon-tab.active {
@@ -135,7 +138,7 @@
     }
     .ribbon-tab.file-tab:hover { background: var(--accent-hover); }
 
-    /* Ribbon Panel */
+    /* 3. Ribbon Panel */
     .ribbon-panel {
       height: 86px;
       background: var(--bg-ribbon);
@@ -227,16 +230,83 @@
 
     body.focus-mode .ribbon-tabs,
     body.focus-mode .ribbon-panel,
-    body.focus-mode .ruler { display: none !important; }
+    body.focus-mode .ruler,
+    body.focus-mode .side-pane { display: none !important; }
 
-    /* Workspace */
+    /* 4. Main Workspace Row */
+    .main-row {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      background: var(--bg-workspace);
+      position: relative;
+    }
+
+    .side-pane {
+      width: 220px;
+      background: var(--bg-panel);
+      border-inline-end: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .side-pane.right {
+      border-inline-end: none;
+      border-inline-start: 1px solid var(--border);
+    }
+    .side-pane.open { display: flex; }
+    .side-hdr {
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+    }
+    .side-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav-item {
+      padding: 6px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #374151;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .nav-item.h2 { padding-inline-start: 18px; font-size: 11.5px; color: #6b7280; }
+
+    .cmt-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-inline-start: 3px solid #eab308;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cmt-quote { color: #6b7280; font-style: italic; font-size: 11px; }
+    .cmt-del { align-self: flex-end; font-size: 10.5px; color: #b91c1c; cursor: pointer; border: none; background: transparent; }
+
+    /* Center Document Area */
     .workspace {
       flex: 1;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
-      background: var(--bg-workspace);
     }
 
     .ruler {
@@ -318,14 +388,14 @@
       flex: 1;
       padding: 56px 72px;
       outline: none;
-      line-height: 1.5;
+      line-height: 1.6;
       font-size: 14px;
       color: #111827;
       position: relative;
       z-index: 1;
     }
     .word-page h1 { font-size: 24px; margin-bottom: 10px; color: var(--accent); }
-    .word-page h2 { font-size: 18px; margin: 12px 0 6px; color: var(--accent); }
+    .word-page h2 { font-size: 18px; margin: 14px 0 6px; color: var(--accent); }
     .word-page p { margin-bottom: 10px; }
     .word-page blockquote {
       border-inline-start: 4px solid var(--accent);
@@ -338,8 +408,43 @@
     .word-page table { border-collapse: collapse; width: 100%; margin: 12px 0; }
     .word-page td, .word-page th { border: 1px solid #9ca3af; padding: 6px 8px; }
     .word-page img { max-width: 100%; height: auto; border-radius: 3px; margin: 8px 0; }
-    .word-page .page-break { border: none; border-top: 2px dashed #9ca3af; margin: 26px 0; page-break-after: always; }
-    .word-comment { background: #fef08a; border-bottom: 2px solid #eab308; padding: 0 2px; }
+    .word-page .page-break {
+      border: none;
+      border-top: 2px dashed #9ca3af;
+      margin: 26px 0;
+      page-break-after: always;
+    }
+    .word-page .toc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin: 14px 0;
+    }
+    .word-page .toc-box h3 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+    .word-page .toc-box a { color: #1f2937; text-decoration: none; font-size: 12.5px; }
+    .word-page .toc-box a:hover { color: var(--accent); text-decoration: underline; }
+    .word-page .word-shape {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+    .word-page .word-shape.pill { border-radius: 99px; text-align: center; }
+    .word-page .word-shape.warn { border-color: #d97706; background: #fef3c7; }
+    .word-comment { background: #fef08a; border-bottom: 2px solid #eab308; padding: 0 2px; cursor: pointer; }
+
+    .word-footnotes {
+      padding: 10px 72px 18px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      color: #4b5563;
+      display: none;
+      z-index: 1;
+    }
+    .word-footnotes.show { display: block; }
+    .word-footnotes ol { padding-inline-start: 18px; }
 
     /* Find & Replace */
     .find-bar {
@@ -367,7 +472,7 @@
       width: 130px;
     }
 
-    /* Status Bar */
+    /* 5. Status Bar */
     .statusbar {
       height: 26px;
       background: #f3f2f1;
@@ -391,7 +496,7 @@
       position: absolute;
       top: 66px;
       inset-inline-start: 8px;
-      width: 220px;
+      width: 230px;
       background: #fff;
       border: 1px solid var(--border);
       box-shadow: 0 8px 20px rgba(0,0,0,0.18);
@@ -445,7 +550,7 @@
     .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 20px; cursor: pointer; }
 
     @media print {
-      .titlebar, .ribbon-tabs, .ribbon-panel, .statusbar, .ruler, .find-bar { display: none !important; }
+      .titlebar, .ribbon-tabs, .ribbon-panel, .statusbar, .ruler, .find-bar, .side-pane { display: none !important; }
       .word-scroll { padding: 0; overflow: visible; }
       .word-sheet-wrap { box-shadow: none; width: 100%; transform: none !important; }
     }
@@ -457,14 +562,16 @@
     <div class="titlebar">
       <div class="qat">
         <a href="index.html" title="Home">🏠</a>
-        <button title="Save" onclick="exportDoc()">💾</button>
+        <button title="Save (.docx) — Ctrl+S" onclick="saveAsDocx()">💾</button>
         <button title="Undo" onclick="document.execCommand('undo')">↶</button>
         <button title="Redo" onclick="document.execCommand('redo')">↷</button>
         <button title="Find (Ctrl+F)" onclick="toggleFindBar()">🔍</button>
+        <button title="Print / PDF" onclick="window.print()">🖨️</button>
         <button title="Set Password" onclick="openPwdModal()">🔒</button>
       </div>
       <div class="doc-title" id="docTitle">Document1 - Word</div>
       <div class="top-actions">
+        <span id="saveState" style="font-size:11px;opacity:0.85;">Saved</span>
         <button onclick="renameDoc()">Rename</button>
         <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
       </div>
@@ -477,11 +584,12 @@
     <div class="file-menu" id="fileMenu">
       <button onclick="newDoc(); closeFileMenu();">New Document</button>
       <button onclick="document.getElementById('fileLoader').click(); closeFileMenu();">Open File...</button>
+      <button onclick="saveAsDocx(); closeFileMenu();"><b>Save as Word (.docx) ★</b></button>
       <button onclick="exportDoc(); closeFileMenu();">Save as Word (.doc)</button>
       <button onclick="exportHtml(); closeFileMenu();">Export HTML</button>
       <hr />
       <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
-      <button onclick="window.print(); closeFileMenu();">Print</button>
+      <button onclick="window.print(); closeFileMenu();">Print / Save PDF</button>
     </div>
     <input type="file" id="fileLoader" accept=".txt,.html,.htm,.doc,.md" hidden onchange="openLocalFile(event)" />
     <input type="file" id="wordImageLoader" accept="image/*" hidden onchange="insertImageFile(event)" />
@@ -489,37 +597,64 @@
     <!-- Ribbon Panel -->
     <div class="ribbon-panel" id="ribbonPanel"></div>
 
-    <!-- Workspace -->
-    <div class="workspace">
-      <div class="find-bar" id="findBar">
-        <input type="text" id="findInput" placeholder="Find..." />
-        <input type="text" id="replaceInput" placeholder="Replace..." />
-        <button class="r-btn" onclick="findInWord()">Find</button>
-        <button class="r-btn" onclick="replaceAllInWord()">Replace All</button>
-        <button class="r-btn" onclick="toggleFindBar()">✕</button>
-      </div>
-      <div class="ruler" id="wordRuler">
-        <div class="ruler-track">
-          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+    <!-- Main Row -->
+    <div class="main-row">
+      <!-- Left Navigation Pane -->
+      <aside class="side-pane" id="navPane">
+        <div class="side-hdr">
+          <span>Navigation</span>
+          <button class="r-btn" onclick="togglePane('navPane')">✕</button>
         </div>
-      </div>
-      <div class="word-scroll">
-        <div class="word-sheet-wrap" id="wordSheetWrap">
-          <div class="word-watermark" id="wordWatermark"></div>
-          <div class="word-hdr" id="wordHeader" contenteditable="true">Header text...</div>
-          <div class="word-page" id="wordPage" contenteditable="true" oninput="updateStatus()">
-            <h1>Untitled Document</h1>
-            <p>Start typing here. Use the ribbon tabs above just like Microsoft Word.</p>
+        <div class="side-body" id="navList"></div>
+      </aside>
+
+      <!-- Document Workspace -->
+      <div class="workspace">
+        <div class="find-bar" id="findBar">
+          <input type="text" id="findInput" placeholder="Find..." />
+          <input type="text" id="replaceInput" placeholder="Replace..." />
+          <button class="r-btn" onclick="findInWord()">Find</button>
+          <button class="r-btn" onclick="replaceAllInWord()">Replace All</button>
+          <button class="r-btn" onclick="toggleFindBar()">✕</button>
+        </div>
+        <div class="ruler" id="wordRuler">
+          <div class="ruler-track">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
           </div>
-          <div class="word-ftr" id="wordFooter" contenteditable="true">Page 1 — Ali Office</div>
+        </div>
+        <div class="word-scroll">
+          <div class="word-sheet-wrap" id="wordSheetWrap">
+            <div class="word-watermark" id="wordWatermark"></div>
+            <div class="word-hdr" id="wordHeader" contenteditable="true">Header text...</div>
+            <div class="word-page" id="wordPage" contenteditable="true" oninput="onContentChanged()">
+              <h1>Untitled Document</h1>
+              <p>Start typing here. Press <b>Ctrl+S</b> anytime to save a real <b>.docx</b> file, or use the Ribbon tabs above.</p>
+            </div>
+            <div class="word-footnotes" id="wordFootnotes">
+              <ol id="footnoteList"></ol>
+            </div>
+            <div class="word-ftr" id="wordFooter" contenteditable="true">Page 1 — Ali Office</div>
+          </div>
         </div>
       </div>
+
+      <!-- Right Comments Pane -->
+      <aside class="side-pane right" id="commentsPane">
+        <div class="side-hdr">
+          <span>Comments</span>
+          <button class="r-btn" onclick="togglePane('commentsPane')">✕</button>
+        </div>
+        <div class="side-body" id="commentsList">
+          <div style="font-size:11.5px;color:#6b7280;">Select text and click New Comment in the Review tab.</div>
+        </div>
+      </aside>
     </div>
 
     <!-- Status Bar -->
     <div class="statusbar">
       <div class="status-left" id="statusLeft">Page 1 of 1 | 0 words</div>
       <div class="status-right">
+        <button class="r-btn" onclick="togglePane('navPane')" style="height:20px;font-size:11px;">Outline</button>
         <button class="r-btn" onclick="toggleFocusMode()" id="focusBtn" style="height:20px;font-size:11px;">Focus</button>
         <span id="pwdStatus">Unprotected</span>
         <div class="zoom-wrap">
@@ -567,17 +702,23 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'ali_office_word_pro_v2';
     let activeTab = 'home';
     let currentZoom = 100;
     let wordSizeIdx = 3;
     let docName = 'Document1';
+    let currentDocxPath = null;
     let docPassword = '';
+    let footnotes = [];
+    let comments = [];
+    let saveTimer = null;
 
     const TABS = [
       { id: 'home', label: 'Home' },
       { id: 'insert', label: 'Insert' },
       { id: 'design', label: 'Design' },
       { id: 'layout', label: 'Layout' },
+      { id: 'references', label: 'References' },
       { id: 'review', label: 'Review' },
       { id: 'view', label: 'View' }
     ];
@@ -652,7 +793,7 @@
                   <button class="r-btn" onclick="document.execCommand('justifyRight')">≡R</button>
                   <button class="r-btn" onclick="document.execCommand('justifyFull')">≡J</button>
                   <select class="r-select" onchange="document.getElementById('wordPage').style.lineHeight=this.value">
-                    <option value="1.15">1.15</option><option value="1.5" selected>1.5</option><option value="2">2.0</option><option value="2.5">2.5</option>
+                    <option value="1.15">1.15</option><option value="1.6" selected>1.6</option><option value="2">2.0</option><option value="2.5">2.5</option>
                   </select>
                 </div>
               </div>
@@ -680,18 +821,29 @@
             <div class="r-items">
               <button class="r-btn big" onclick="insertPageBreak()"><span class="ico">⤓</span>Page Break</button>
               <button class="r-btn big" onclick="insertTablePrompt()"><span class="ico">⊞</span>Table</button>
-              <button class="r-btn big" onclick="document.getElementById('wordImageLoader').click()"><span class="ico">🖼</span>Picture</button>
+              <div class="r-col">
+                <button class="r-btn" onclick="modifyTable('addRow')">+ Row</button>
+                <button class="r-btn" onclick="modifyTable('addCol')">+ Col</button>
+              </div>
             </div>
             <div class="r-label">Pages & Tables</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="document.getElementById('wordImageLoader').click()"><span class="ico">🖼</span>Picture</button>
+              <button class="r-btn big" onclick="insertShape('box')"><span class="ico">▭</span>Text Box</button>
+              <button class="r-btn big" onclick="insertShape('warn')"><span class="ico">⚠</span>Callout</button>
+              <button class="r-btn big" onclick="insertShape('pill')"><span class="ico">⬭</span>Banner</button>
+            </div>
+            <div class="r-label">Illustrations</div>
           </div>
           <div class="r-group">
             <div class="r-items">
               <button class="r-btn big" onclick="insertLink()"><span class="ico">🔗</span>Link</button>
               <button class="r-btn big" onclick="insertDate()"><span class="ico">📅</span>Date/Time</button>
               <button class="r-btn big" onclick="document.execCommand('insertHorizontalRule')"><span class="ico">―</span>Divider</button>
-              <button class="r-btn big" onclick="applyStyle('QUOTE')"><span class="ico">❝</span>Quote</button>
             </div>
-            <div class="r-label">Elements</div>
+            <div class="r-label">Links & Text</div>
           </div>
           <div class="r-group">
             <div class="r-items">
@@ -756,14 +908,30 @@
             </div>
             <div class="r-label">Columns</div>
           </div>`;
+      } else if (activeTab === 'references') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="insertToc()"><span class="ico">📑</span>Table of Contents</button>
+            </div>
+            <div class="r-label">Contents</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="addFootnote()"><span class="ico">¹</span>Insert Footnote</button>
+              <button class="r-btn big" onclick="clearFootnotes()"><span class="ico">🗑</span>Clear Notes</button>
+            </div>
+            <div class="r-label">Footnotes</div>
+          </div>`;
       } else if (activeTab === 'review') {
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
               <button class="r-btn big" onclick="openStats()"><span class="ico">📊</span>Word Count</button>
-              <button class="r-btn big" onclick="addComment()"><span class="ico">💬</span>Comment</button>
+              <button class="r-btn big" onclick="addComment()"><span class="ico">💬</span>New Comment</button>
+              <button class="r-btn big" onclick="togglePane('commentsPane')"><span class="ico">📋</span>Show Comments</button>
             </div>
-            <div class="r-label">Proofing</div>
+            <div class="r-label">Proofing & Comments</div>
           </div>
           <div class="r-group">
             <div class="r-items">
@@ -777,6 +945,7 @@
           <div class="r-group">
             <div class="r-items">
               <button class="r-btn big" onclick="document.getElementById('wordRuler').classList.toggle('hidden')"><span class="ico">📏</span>Ruler</button>
+              <button class="r-btn big" onclick="togglePane('navPane')"><span class="ico">🧭</span>Navigation</button>
               <button class="r-btn big" onclick="toggleFocusMode()"><span class="ico">⛶</span>Focus Mode</button>
             </div>
             <div class="r-label">Show</div>
@@ -799,6 +968,38 @@
       }
     }
 
+    function onContentChanged() {
+      updateStatus();
+      refreshNavPane();
+      document.getElementById('saveState').textContent = 'Saving...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            name: docName,
+            html: document.getElementById('wordPage').innerHTML,
+            footnotes,
+            comments
+          }));
+          document.getElementById('saveState').textContent = 'Saved';
+        } catch {
+          document.getElementById('saveState').textContent = 'Local';
+        }
+      }, 600);
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.name) { docName = data.name; document.getElementById('docTitle').textContent = `${docName} - Word`; }
+        if (data.html) document.getElementById('wordPage').innerHTML = data.html;
+        if (Array.isArray(data.footnotes)) { footnotes = data.footnotes; renderFootnotes(); }
+        if (Array.isArray(data.comments)) { comments = data.comments; renderComments(); }
+      } catch {}
+    }
+
     function stepSize(d) {
       wordSizeIdx = Math.max(1, Math.min(7, wordSizeIdx + d));
       document.execCommand('fontSize', false, String(wordSizeIdx));
@@ -815,10 +1016,14 @@
 
     function applyStyle(kind) {
       document.execCommand('formatBlock', false, kind === 'QUOTE' ? 'blockquote' : kind);
-      updateStatus();
+      onContentChanged();
     }
 
-    function insertPageBreak() { document.execCommand('insertHTML', false, `<hr class="page-break" /><p><br/></p>`); updateStatus(); }
+    function insertPageBreak() {
+      document.execCommand('insertHTML', false, `<hr class="page-break" /><p><br/></p>`);
+      onContentChanged();
+    }
+
     function insertTablePrompt() {
       const r = Math.max(1, Math.min(20, parseInt(prompt('Rows:', '3') || '0', 10)));
       const c = Math.max(1, Math.min(10, parseInt(prompt('Columns:', '3') || '0', 10)));
@@ -826,16 +1031,126 @@
       let html = '<table><tr>' + Array.from({length:c}, (_,i) => `<th>Header ${i+1}</th>`).join('') + '</tr>';
       for (let i = 1; i < r; i++) html += '<tr>' + '<td>&nbsp;</td>'.repeat(c) + '</tr>';
       document.execCommand('insertHTML', false, html + '</table><p></p>');
+      onContentChanged();
     }
+
+    function modifyTable(action) {
+      const tables = document.querySelectorAll('#wordPage table');
+      if (!tables.length) { alert('Insert a table first.'); return; }
+      const tbl = tables[tables.length - 1];
+      if (action === 'addRow') {
+        const cols = tbl.rows[0]?.cells.length || 3;
+        const tr = tbl.insertRow();
+        for (let i = 0; i < cols; i++) tr.insertCell().innerHTML = '&nbsp;';
+      } else if (action === 'addCol') {
+        Array.from(tbl.rows).forEach((row, idx) => {
+          const cell = document.createElement(idx === 0 ? 'th' : 'td');
+          cell.innerHTML = idx === 0 ? 'Column' : '&nbsp;';
+          row.appendChild(cell);
+        });
+      }
+      onContentChanged();
+    }
+
+    function insertShape(kind) {
+      const cls = kind === 'warn' ? 'word-shape warn' : kind === 'pill' ? 'word-shape pill' : 'word-shape';
+      document.execCommand('insertHTML', false, `<div class="${cls}" contenteditable="true">Editable shape / callout text...</div><p></p>`);
+      onContentChanged();
+    }
+
     function insertImageFile(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => document.execCommand('insertHTML', false, `<img src="${reader.result}" alt="image" /><p></p>`);
+      reader.onload = () => { document.execCommand('insertHTML', false, `<img src="${reader.result}" alt="image" /><p></p>`); onContentChanged(); };
       reader.readAsDataURL(file);
       e.target.value = '';
     }
+
     function insertLink() { const url = prompt('URL:', 'https://'); if (url) document.execCommand('createLink', false, url); }
-    function insertDate() { document.execCommand('insertText', false, new Date().toLocaleString()); }
+    function insertDate() { document.execCommand('insertText', false, new Date().toLocaleString()); onContentChanged(); }
+
+    function insertToc() {
+      const headings = Array.from(document.querySelectorAll('#wordPage h1, #wordPage h2'));
+      const items = headings.map((h, i) => {
+        const id = h.id || ('sec-' + i);
+        h.id = id;
+        const pad = h.tagName === 'H2' ? 'style="padding-inline-start:16px;"' : '';
+        return `<li ${pad}><a href="#${id}">${escapeHtml(h.innerText)}</a></li>`;
+      }).join('') || '<li>No headings found yet (use Heading 1 / Heading 2).</li>';
+      document.execCommand('insertHTML', false, `<div class="toc-box" contenteditable="false"><h3>Table of Contents</h3><ul>${items}</ul></div><p></p>`);
+      onContentChanged();
+    }
+
+    function addFootnote() {
+      const note = prompt('Footnote text:');
+      if (!note) return;
+      const idx = footnotes.length + 1;
+      footnotes.push(note);
+      document.execCommand('insertHTML', false, `<sup style="color:var(--accent);font-weight:700;">[${idx}]</sup>`);
+      renderFootnotes();
+      onContentChanged();
+    }
+
+    function renderFootnotes() {
+      const box = document.getElementById('wordFootnotes');
+      const list = document.getElementById('footnoteList');
+      if (!footnotes.length) { box.classList.remove('show'); list.innerHTML = ''; return; }
+      box.classList.add('show');
+      list.innerHTML = footnotes.map(f => `<li>${escapeHtml(f)}</li>`).join('');
+    }
+
+    function clearFootnotes() { footnotes = []; renderFootnotes(); onContentChanged(); }
+
+    function addComment() {
+      const sel = window.getSelection();
+      const quote = sel ? sel.toString().trim() : '';
+      if (!quote) { alert('Select text first to add a comment.'); return; }
+      const note = prompt('Comment:');
+      if (!note) return;
+      comments.push({ id: Date.now(), quote, note });
+      document.execCommand('insertHTML', false, `<span class="word-comment" title="${escapeHtml(note)}">${escapeHtml(quote)}</span>`);
+      renderComments();
+      document.getElementById('commentsPane').classList.add('open');
+      onContentChanged();
+    }
+
+    function renderComments() {
+      const list = document.getElementById('commentsList');
+      if (!comments.length) {
+        list.innerHTML = '<div style="font-size:11.5px;color:#6b7280;">No comments yet.</div>';
+        return;
+      }
+      list.innerHTML = comments.map((c, i) => `
+        <div class="cmt-card">
+          <div class="cmt-quote">“${escapeHtml(c.quote.slice(0, 60))}”</div>
+          <div>${escapeHtml(c.note)}</div>
+          <button class="cmt-del" onclick="deleteComment(${i})">Delete</button>
+        </div>`).join('');
+    }
+
+    function deleteComment(i) { comments.splice(i, 1); renderComments(); onContentChanged(); }
+
+    function refreshNavPane() {
+      const list = document.getElementById('navList');
+      const headings = Array.from(document.querySelectorAll('#wordPage h1, #wordPage h2'));
+      if (!headings.length) {
+        list.innerHTML = '<div style="font-size:11.5px;color:#6b7280;">Add Heading 1 or 2 to see document outline.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      headings.forEach(h => {
+        const div = document.createElement('div');
+        div.className = 'nav-item' + (h.tagName === 'H2' ? ' h2' : '');
+        div.textContent = h.innerText || '(empty heading)';
+        div.onclick = () => h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        list.appendChild(div);
+      });
+    }
+
+    function togglePane(id) {
+      document.getElementById(id).classList.toggle('open');
+      if (id === 'navPane') refreshNavPane();
+    }
 
     function setTheme(hex) { document.documentElement.style.setProperty('--accent', hex); }
     function setPageBg(hex) { document.getElementById('wordSheetWrap').style.background = hex; }
@@ -872,15 +1187,7 @@
       if (!q) return;
       const pg = document.getElementById('wordPage');
       pg.innerHTML = pg.innerHTML.split(q).join(r);
-      updateStatus();
-    }
-
-    function addComment() {
-      const sel = window.getSelection();
-      if (!sel || !sel.toString()) { alert('Select text first.'); return; }
-      const note = prompt('Comment note:');
-      if (!note) return;
-      document.execCommand('insertHTML', false, `<span class="word-comment" title="${note.replace(/"/g,'&quot;')}">${sel.toString()}</span>`);
+      onContentChanged();
     }
 
     function openStats() {
@@ -894,6 +1201,8 @@
         <div><b>Characters:</b> ${chars}</div>
         <div><b>Without spaces:</b> ${noSpace}</div>
         <div><b>Paragraphs:</b> ${paras}</div>
+        <div><b>Footnotes:</b> ${footnotes.length}</div>
+        <div><b>Comments:</b> ${comments.length}</div>
         <div><b>Reading time:</b> ~${Math.max(1, Math.ceil(words / 200))} min</div>`;
       document.getElementById('statsModal').classList.add('open');
     }
@@ -915,20 +1224,53 @@
 
     function renameDoc() {
       const n = prompt('Document name:', docName);
-      if (n && n.trim()) { docName = n.trim(); document.getElementById('docTitle').textContent = `${docName} - Word`; }
+      if (n && n.trim()) { docName = n.trim(); document.getElementById('docTitle').textContent = `${docName} - Word`; onContentChanged(); }
     }
-    function newDoc() { document.getElementById('wordPage').innerHTML = '<h1>Untitled Document</h1><p></p>'; updateStatus(); }
+    function newDoc() {
+      if (!confirm('Create a new blank document?')) return;
+      document.getElementById('wordPage').innerHTML = '<h1>Untitled Document</h1><p></p>';
+      footnotes = []; comments = []; currentDocxPath = null;
+      renderFootnotes(); renderComments(); onContentChanged();
+    }
+    function buildExportHtml() {
+      const fnHtml = footnotes.length ? `<hr/><ol>${footnotes.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ol>` : '';
+      return `<!DOCTYPE html><html dir="${document.documentElement.dir}"><head><meta charset="utf-8"><title>${escapeHtml(docName)}</title></head><body>${document.getElementById('wordPage').innerHTML}${fnHtml}</body></html>`;
+    }
     function download(name, content, mime) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([content], { type: mime }));
       a.download = name; a.click(); URL.revokeObjectURL(a.href);
     }
-    function exportDoc() {
-      download(`${docName}.doc`, `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${document.getElementById('wordPage').innerHTML}</body></html>`, 'application/msword');
+    function exportDoc() { download(`${docName}.doc`, buildExportHtml(), 'application/msword'); }
+    function exportHtml() { download(`${docName}.html`, buildExportHtml(), 'text/html;charset=utf-8'); }
+
+    async function saveAsDocx() {
+      const pageEl = document.getElementById('wordPage');
+      const h1 = pageEl.querySelector('h1');
+      const title = h1 ? h1.innerText.trim() : docName;
+      const paragraphs = pageEl.innerText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (window.aliOffice && window.aliOffice.exportDocx) {
+        const res = await window.aliOffice.exportDocx({
+          defaultName: `${docName}.docx`,
+          title,
+          paragraphs,
+          existingPath: currentDocxPath
+        });
+        if (res) {
+          currentDocxPath = res.path;
+          docName = res.name.replace(/\.docx$/i, '');
+          document.getElementById('docTitle').textContent = `${docName} - Word`;
+          document.getElementById('saveState').textContent = 'Saved (.docx)';
+        }
+      } else {
+        exportDoc();
+      }
     }
-    function exportHtml() {
-      download(`${docName}.html`, `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${document.getElementById('wordPage').innerHTML}</body></html>`, 'text/html;charset=utf-8');
-    }
+
     function openLocalFile(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -938,7 +1280,7 @@
         else pg.innerText = reader.result;
         docName = file.name.replace(/\.[^.]+$/, '');
         document.getElementById('docTitle').textContent = `${docName} - Word`;
-        updateStatus();
+        onContentChanged();
       };
       reader.readAsText(file);
     }
@@ -946,8 +1288,16 @@
     function toggleFileMenu(e) { e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
     function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
     document.addEventListener('click', closeFileMenu);
+
     document.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFindBar(true); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFindBar(true);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveAsDocx();
+      }
     });
 
     function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
@@ -962,9 +1312,15 @@
     }
     function clearPassword() { docPassword = ''; document.getElementById('pwdStatus').textContent = 'Unprotected'; }
 
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    loadSavedState();
     renderTabs();
     renderRibbon();
     updateStatus();
+    refreshNavPane();
   </script>
 </body>
 </html>
