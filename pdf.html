@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali Office - PDF</title>
+  <title>Ali Office - Word Pro</title>
   <style>
     :root {
-      --accent: #b91c1c;
-      --accent-hover: #991b1b;
-      --accent-soft: #fee2e2;
+      --accent: #185abd;
+      --accent-hover: #144aa0;
+      --accent-soft: #e8f1fc;
       --bg-app: #f3f2f1;
       --bg-ribbon: #ffffff;
-      --bg-workspace: #525659;
+      --bg-workspace: #e6e6e6;
       --bg-panel: #f8f9fa;
       --border: #d1d5db;
       --border-light: #e5e7eb;
@@ -105,6 +105,7 @@
       gap: 2px;
       user-select: none;
       flex-shrink: 0;
+      overflow-x: auto;
     }
 
     .ribbon-tab {
@@ -116,6 +117,7 @@
       cursor: pointer;
       border-top-left-radius: 4px;
       border-top-right-radius: 4px;
+      white-space: nowrap;
     }
     .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
     .ribbon-tab.active {
@@ -159,6 +161,8 @@
     }
     .r-group:last-child { border-inline-end: none; }
     .r-items { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .r-col { display: flex; flex-direction: column; gap: 3px; }
+    .r-row { display: flex; align-items: center; gap: 3px; }
     .r-label { text-align: center; font-size: 10px; color: var(--text-muted); padding-top: 2px; }
 
     .r-btn {
@@ -180,212 +184,294 @@
     .r-btn.big {
       flex-direction: column;
       height: 56px;
-      min-width: 58px;
-      padding: 4px 8px;
+      min-width: 52px;
+      padding: 4px 7px;
       font-size: 11px;
     }
     .r-btn.big .ico { font-size: 18px; line-height: 1; }
 
-    .r-select, .r-input {
+    .style-card {
+      border: 1px solid var(--border-light);
+      background: #fff;
+      border-radius: 3px;
+      padding: 4px 8px;
+      height: 52px;
+      min-width: 68px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      color: #4b5563;
+    }
+    .style-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .style-card .sample { font-size: 14px; color: #111827; line-height: 1.1; }
+
+    .r-select {
       height: 24px;
       border: 1px solid var(--border);
       border-radius: 3px;
-      padding: 0 6px;
+      padding: 0 5px;
       font-size: 12px;
       background: #fff;
       color: var(--text);
     }
+    .r-color {
+      width: 24px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px;
+      cursor: pointer;
+      background: #fff;
+    }
 
-    /* Main Workspace */
-    .workspace {
+    body.focus-mode .ribbon-tabs,
+    body.focus-mode .ribbon-panel,
+    body.focus-mode .ruler,
+    body.focus-mode .side-pane { display: none !important; }
+
+    /* Main Workspace Layout */
+    .main-row {
       flex: 1;
       display: flex;
       overflow: hidden;
+      background: var(--bg-workspace);
+      position: relative;
     }
 
-    /* Left Sidebar */
-    .pdf-sidebar {
-      width: 195px;
+    /* Side Panes (Navigation & Comments) */
+    .side-pane {
+      width: 220px;
       background: var(--bg-panel);
       border-inline-end: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .side-pane.right {
+      border-inline-end: none;
+      border-inline-start: 1px solid var(--border);
+    }
+    .side-pane.open { display: flex; }
+    .side-hdr {
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+    }
+    .side-body {
+      flex: 1;
+      overflow-y: auto;
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      flex-shrink: 0;
-      overflow-y: auto;
     }
-    .side-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #374151;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border-light);
-    }
-    .mode-card {
-      border: 1px solid var(--border);
-      background: #fff;
+    .nav-item {
+      padding: 6px 8px;
       border-radius: 4px;
-      padding: 9px 10px;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      text-align: start;
+      font-size: 12px;
+      color: #374151;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .mode-card:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .mode-card.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .mode-card b { font-size: 12px; }
-    .mode-card span { font-size: 10.5px; color: var(--text-muted); }
+    .nav-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .nav-item.h2 { padding-inline-start: 18px; font-size: 11.5px; color: #6b7280; }
 
-    /* Center Stage */
-    .pdf-stage {
-      flex: 1;
-      background: var(--bg-workspace);
-      overflow: auto;
+    .cmt-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-inline-start: 3px solid #eab308;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11.5px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 16px;
+      gap: 4px;
+    }
+    .cmt-quote { color: #6b7280; font-style: italic; font-size: 11px; }
+    .cmt-del { align-self: flex-end; font-size: 10.5px; color: #b91c1c; cursor: pointer; border: none; background: transparent; }
+
+    /* Center Document Area */
+    .workspace {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       position: relative;
     }
-    .pdf-stage.invert-mode iframe,
-    .pdf-stage.invert-mode .a4-sheet {
-      filter: invert(1) hue-rotate(180deg);
-    }
 
-    .empty-state {
-      margin: auto;
-      background: #fff;
-      padding: 36px 40px;
-      border-radius: 6px;
-      text-align: center;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+    .ruler {
+      height: 22px;
+      background: #f5f5f5;
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      max-width: 420px;
-    }
-    .empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
       justify-content: center;
-      font-size: 26px;
-      font-weight: 800;
+      align-items: flex-end;
+      font-size: 10px;
+      color: #6b7280;
+      user-select: none;
+      flex-shrink: 0;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 7px 18px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12.5px;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
+    .ruler.hidden { display: none; }
+    .ruler-track {
+      width: 794px;
+      max-width: 96%;
+      display: flex;
+      justify-content: space-between;
+      border-inline: 1px solid #cbd5e1;
       background: #fff;
-      color: #1f2937;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 7px 16px;
-      cursor: pointer;
-      font-size: 12.5px;
+      height: 14px;
+      padding: 0 6px;
+      font-size: 9px;
+      line-height: 14px;
     }
 
-    .pdf-frame {
-      width: 100%;
-      height: 100%;
-      min-height: 600px;
-      border: none;
-      background: #fff;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
-      transform-origin: top center;
+    .word-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
     }
 
-    /* A4 Sheet for Text-to-PDF & Images-to-PDF */
-    .a4-sheet {
+    .word-sheet-wrap {
+      position: relative;
       width: 794px;
       min-height: 1080px;
       background: #fff;
-      box-shadow: 0 3px 14px rgba(0,0,0,0.28);
-      padding: 48px 56px;
-      margin-bottom: 18px;
-      position: relative;
-      transform-origin: top center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      transform-origin: top center;
+      transition: width 0.15s ease, background 0.15s ease;
     }
-    .a4-sheet.landscape {
-      width: 1080px;
-      min-height: 740px;
-    }
-    .a4-sheet img {
-      max-width: 100%;
-      max-height: 940px;
-      object-fit: contain;
-      margin: auto;
-      display: block;
-    }
-    .a4-editor {
-      flex: 1;
-      outline: none;
-      font-size: 14px;
-      line-height: 1.7;
-      color: #111827;
-      position: relative;
-      z-index: 1;
-    }
-    .wm-overlay {
+
+    .word-watermark {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 58px;
+      font-size: 64px;
       font-weight: 800;
-      color: rgba(185, 28, 28, 0.14);
+      letter-spacing: 6px;
+      color: rgba(100, 116, 139, 0.14);
       transform: rotate(-35deg);
       pointer-events: none;
       user-select: none;
-      z-index: 2;
+      z-index: 0;
     }
 
-    /* Right Inspector */
-    .pdf-inspector {
-      width: 220px;
-      background: var(--bg-panel);
-      border-inline-start: 1px solid var(--border);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex-shrink: 0;
-      font-size: 12px;
-      overflow-y: auto;
+    .word-hdr, .word-ftr {
+      padding: 12px 72px;
+      font-size: 11px;
+      color: #6b7280;
+      border-bottom: 1px dashed #e5e7eb;
+      outline: none;
+      min-height: 36px;
+      z-index: 1;
+      display: none;
     }
-    .ins-group { display: flex; flex-direction: column; gap: 6px; }
-    .ins-group label { font-weight: 600; color: #374151; }
-    .ins-info {
-      background: #fff;
-      border: 1px solid var(--border-light);
+    .word-ftr { border-bottom: none; border-top: 1px dashed #e5e7eb; margin-top: auto; }
+    .word-hdr.show, .word-ftr.show { display: block; }
+
+    .word-page {
+      flex: 1;
+      padding: 56px 72px;
+      outline: none;
+      line-height: 1.6;
+      font-size: 14px;
+      color: #111827;
+      position: relative;
+      z-index: 1;
+    }
+    .word-page h1 { font-size: 24px; margin-bottom: 10px; color: var(--accent); }
+    .word-page h2 { font-size: 18px; margin: 14px 0 6px; color: var(--accent); }
+    .word-page p { margin-bottom: 10px; }
+    .word-page blockquote {
+      border-inline-start: 4px solid var(--accent);
+      background: #f8fafc;
+      padding: 8px 14px;
+      margin: 10px 0;
+      color: #374151;
+      font-style: italic;
+    }
+    .word-page table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    .word-page td, .word-page th { border: 1px solid #9ca3af; padding: 6px 8px; }
+    .word-page img { max-width: 100%; height: auto; border-radius: 3px; margin: 8px 0; }
+    .word-page .page-break {
+      border: none;
+      border-top: 2px dashed #9ca3af;
+      margin: 26px 0;
+      page-break-after: always;
+    }
+    .word-page .toc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 4px;
-      padding: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+    }
+    .word-page .toc-box h3 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+    .word-page .toc-box a { color: #1f2937; text-decoration: none; font-size: 12.5px; }
+    .word-page .toc-box a:hover { color: var(--accent); text-decoration: underline; }
+    .word-page .word-shape {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+    .word-page .word-shape.pill { border-radius: 99px; text-align: center; }
+    .word-page .word-shape.warn { border-color: #d97706; background: #fef3c7; }
+    .word-comment { background: #fef08a; border-bottom: 2px solid #eab308; padding: 0 2px; cursor: pointer; }
+
+    .word-footnotes {
+      padding: 10px 72px 18px;
+      border-top: 1px solid #cbd5e1;
       font-size: 11.5px;
       color: #4b5563;
-      line-height: 1.6;
+      display: none;
+      z-index: 1;
+    }
+    .word-footnotes.show { display: block; }
+    .word-footnotes ol { padding-inline-start: 18px; }
+
+    /* Find & Replace */
+    .find-bar {
+      display: none;
+      position: absolute;
+      top: 10px;
+      inset-inline-end: 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+      border-radius: 5px;
+      padding: 8px 10px;
+      z-index: 800;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .find-bar.open { display: flex; }
+    .find-bar input {
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 7px;
+      font-size: 12px;
+      width: 130px;
     }
 
     /* Status Bar */
@@ -406,7 +492,7 @@
     .zoom-wrap { display: flex; align-items: center; gap: 6px; }
     .zoom-wrap input[type="range"] { width: 96px; accent-color: var(--accent); }
 
-    /* File Menu & Modal */
+    /* File Menu & Modals */
     .file-menu {
       display: none;
       position: absolute;
@@ -461,25 +547,14 @@
     }
     .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; }
     .modal-body input[type="password"] { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 3px; padding: 0 8px; }
-    .modal-warn { font-size: 11px; color: #6b7280; line-height: 1.45; }
     .modal-ftr { display: flex; justify-content: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-light); }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 3px; padding: 6px 24px; cursor: pointer; font-weight: 600; }
+    .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 20px; cursor: pointer; }
 
     @media print {
-      .titlebar, .ribbon-tabs, .ribbon-panel, .pdf-sidebar, .pdf-inspector, .statusbar {
-        display: none !important;
-      }
-      .pdf-stage {
-        padding: 0;
-        background: #fff;
-        overflow: visible;
-      }
-      .a4-sheet {
-        box-shadow: none;
-        margin: 0;
-        width: 100%;
-        transform: none !important;
-        page-break-after: always;
-      }
+      .titlebar, .ribbon-tabs, .ribbon-panel, .statusbar, .ruler, .find-bar, .side-pane { display: none !important; }
+      .word-scroll { padding: 0; overflow: visible; }
+      .word-sheet-wrap { box-shadow: none; width: 100%; transform: none !important; }
     }
   </style>
 </head>
@@ -489,14 +564,16 @@
     <div class="titlebar">
       <div class="qat">
         <a href="index.html" title="Home">🏠</a>
-        <button title="Open PDF" onclick="document.getElementById('pdfLoader').click()">📂</button>
-        <button title="Print / Save as PDF" onclick="window.print()">🖨️</button>
-        <button title="Rotate" onclick="rotateView()">↻</button>
-        <button title="Night Mode" onclick="toggleInvert()">🌙</button>
+        <button title="Save (.doc)" onclick="exportDoc()">💾</button>
+        <button title="Undo" onclick="document.execCommand('undo')">↶</button>
+        <button title="Redo" onclick="document.execCommand('redo')">↷</button>
+        <button title="Find (Ctrl+F)" onclick="toggleFindBar()">🔍</button>
         <button title="Set Password" onclick="openPwdModal()">🔒</button>
       </div>
-      <div class="doc-title" id="docTitle">Ali Office - PDF</div>
+      <div class="doc-title" id="docTitle">Document1 - Word</div>
       <div class="top-actions">
+        <span id="saveState" style="font-size:11px;opacity:0.85;">Saved</span>
+        <button onclick="renameDoc()">Rename</button>
         <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
       </div>
     </div>
@@ -506,75 +583,83 @@
 
     <!-- File Dropdown -->
     <div class="file-menu" id="fileMenu">
-      <button onclick="document.getElementById('pdfLoader').click(); closeFileMenu();">Open PDF...</button>
-      <button onclick="document.getElementById('imgLoader').click(); closeFileMenu();">Images to PDF...</button>
-      <button onclick="switchMode('text'); closeFileMenu();">Text to PDF</button>
+      <button onclick="newDoc(); closeFileMenu();">New Document</button>
+      <button onclick="document.getElementById('fileLoader').click(); closeFileMenu();">Open File...</button>
+      <button onclick="exportDoc(); closeFileMenu();">Save as Word (.doc)</button>
+      <button onclick="exportHtml(); closeFileMenu();">Export HTML</button>
       <hr />
       <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
-      <button onclick="window.print(); closeFileMenu();">Print / Export PDF</button>
+      <button onclick="window.print(); closeFileMenu();">Print / Save PDF</button>
     </div>
-
-    <input type="file" id="pdfLoader" accept="application/pdf,.pdf" hidden onchange="openPdfFile(event)" />
-    <input type="file" id="imgLoader" accept="image/*" multiple hidden onchange="loadImagesForPdf(event)" />
+    <input type="file" id="fileLoader" accept=".txt,.html,.htm,.doc,.md" hidden onchange="openLocalFile(event)" />
+    <input type="file" id="wordImageLoader" accept="image/*" hidden onchange="insertImageFile(event)" />
 
     <!-- Ribbon Panel -->
     <div class="ribbon-panel" id="ribbonPanel"></div>
 
-    <!-- Workspace -->
-    <div class="workspace">
-      <!-- Left Sidebar -->
-      <div class="pdf-sidebar">
-        <div class="side-title">PDF Workspace</div>
-        <button class="mode-card active" id="card-viewer" onclick="switchMode('viewer')">
-          <b>PDF Viewer</b>
-          <span>Open & read local PDFs</span>
-        </button>
-        <button class="mode-card" id="card-images" onclick="switchMode('images')">
-          <b>Images to PDF</b>
-          <span>Combine photos into A4</span>
-        </button>
-        <button class="mode-card" id="card-text" onclick="switchMode('text')">
-          <b>Text to PDF</b>
-          <span>Write & print as PDF</span>
-        </button>
-      </div>
-
-      <!-- Center Stage -->
-      <div class="pdf-stage" id="pdfStage"></div>
-
-      <!-- Right Inspector -->
-      <div class="pdf-inspector">
-        <div class="side-title">PDF Settings</div>
-        <div class="ins-group">
-          <label>Watermark Text</label>
-          <input class="r-input" id="wmInput" placeholder="e.g. CONFIDENTIAL" oninput="updateWatermark()" />
+    <!-- Main Row -->
+    <div class="main-row">
+      <!-- Left Navigation Pane -->
+      <aside class="side-pane" id="navPane">
+        <div class="side-hdr">
+          <span>Navigation</span>
+          <button class="r-btn" onclick="togglePane('navPane')">✕</button>
         </div>
-        <div class="ins-group">
-          <label>Orientation (Create Mode)</label>
-          <select class="r-select" id="orientSel" onchange="renderStage()">
-            <option value="portrait">Portrait (A4)</option>
-            <option value="landscape">Landscape (A4)</option>
-          </select>
+        <div class="side-body" id="navList"></div>
+      </aside>
+
+      <!-- Document Workspace -->
+      <div class="workspace">
+        <div class="find-bar" id="findBar">
+          <input type="text" id="findInput" placeholder="Find..." />
+          <input type="text" id="replaceInput" placeholder="Replace..." />
+          <button class="r-btn" onclick="findInWord()">Find</button>
+          <button class="r-btn" onclick="replaceAllInWord()">Replace All</button>
+          <button class="r-btn" onclick="toggleFindBar()">✕</button>
         </div>
-        <div class="ins-group">
-          <label>Document Info</label>
-          <div class="ins-info" id="docInfo">
-            Mode: Viewer<br />
-            File: None<br />
-            Status: Ready
+        <div class="ruler" id="wordRuler">
+          <div class="ruler-track">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+          </div>
+        </div>
+        <div class="word-scroll">
+          <div class="word-sheet-wrap" id="wordSheetWrap">
+            <div class="word-watermark" id="wordWatermark"></div>
+            <div class="word-hdr" id="wordHeader" contenteditable="true">Header text...</div>
+            <div class="word-page" id="wordPage" contenteditable="true" oninput="onContentChanged()">
+              <h1>Untitled Document</h1>
+              <p>Start typing here. Use the ribbon tabs above (including <b>References</b> for Table of Contents & Footnotes, Shapes, Table editing, and Comments).</p>
+            </div>
+            <div class="word-footnotes" id="wordFootnotes">
+              <ol id="footnoteList"></ol>
+            </div>
+            <div class="word-ftr" id="wordFooter" contenteditable="true">Page 1 — Ali Office</div>
           </div>
         </div>
       </div>
+
+      <!-- Right Comments Pane -->
+      <aside class="side-pane right" id="commentsPane">
+        <div class="side-hdr">
+          <span>Comments</span>
+          <button class="r-btn" onclick="togglePane('commentsPane')">✕</button>
+        </div>
+        <div class="side-body" id="commentsList">
+          <div style="font-size:11.5px;color:#6b7280;">Select text and click Comment in the Review tab.</div>
+        </div>
+      </aside>
     </div>
 
     <!-- Status Bar -->
     <div class="statusbar">
-      <div class="status-left" id="statusLeft">Ready</div>
+      <div class="status-left" id="statusLeft">Page 1 of 1 | 0 words</div>
       <div class="status-right">
+        <button class="r-btn" onclick="togglePane('navPane')" style="height:20px;font-size:11px;">Outline</button>
+        <button class="r-btn" onclick="toggleFocusMode()" id="focusBtn" style="height:20px;font-size:11px;">Focus</button>
         <span id="pwdStatus">Unprotected</span>
         <div class="zoom-wrap">
           <button class="r-btn" onclick="changeZoom(-10)">−</button>
-          <input type="range" id="zoomSlider" min="50" max="160" value="100" oninput="setZoom(this.value)" />
+          <input type="range" id="zoomSlider" min="50" max="180" value="100" oninput="setZoom(this.value)" />
           <button class="r-btn" onclick="changeZoom(10)">+</button>
           <span id="zoomLabel">100%</span>
         </div>
@@ -582,7 +667,7 @@
     </div>
   </div>
 
-  <!-- Set Password Modal -->
+  <!-- Password Modal -->
   <div class="modal-backdrop" id="pwdModal">
     <div class="modal-box">
       <div class="modal-hdr">
@@ -590,12 +675,10 @@
         <button class="r-btn" onclick="closePwdModal()">✕</button>
       </div>
       <div class="modal-body">
-        <div>Set a password to protect this PDF session</div>
         <label>Password</label>
         <input type="password" id="pwd1" />
         <label>Repeat password</label>
         <input type="password" id="pwd2" />
-        <div class="modal-warn">Warning: If you lose or forget the password, it cannot be recovered. Please keep it in a safe place.</div>
       </div>
       <div class="modal-ftr">
         <button class="btn-primary" onclick="confirmPassword()">OK</button>
@@ -604,22 +687,38 @@
     </div>
   </div>
 
+  <!-- Stats Modal -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <span>Word Count</span>
+        <button class="r-btn" onclick="document.getElementById('statsModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body" id="statsBody"></div>
+      <div class="modal-ftr">
+        <button class="btn-primary" onclick="document.getElementById('statsModal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const STORAGE_KEY = 'ali_office_word_pro_v1';
     let activeTab = 'home';
-    let mode = 'viewer'; // viewer | images | text
-    let currentPdfUrl = '';
-    let currentFileName = 'None';
-    let currentFileSize = '';
     let currentZoom = 100;
-    let rotationDeg = 0;
-    let imageDataUrls = [];
-    let textContentHtml = '<h1>New PDF Document</h1><p>Type or paste your text here, then click <b>Export / Print PDF</b> from the ribbon to save it as a PDF file.</p>';
+    let wordSizeIdx = 3;
+    let docName = 'Document1';
     let docPassword = '';
+    let footnotes = [];
+    let comments = [];
+    let saveTimer = null;
 
     const TABS = [
       { id: 'home', label: 'Home' },
-      { id: 'tools', label: 'Tools' },
-      { id: 'protection', label: 'Protection' },
+      { id: 'insert', label: 'Insert' },
+      { id: 'design', label: 'Design' },
+      { id: 'layout', label: 'Layout' },
+      { id: 'references', label: 'References' },
+      { id: 'review', label: 'Review' },
       { id: 'view', label: 'View' }
     ];
 
@@ -629,7 +728,11 @@
         TABS.map(t => `<button class="ribbon-tab ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('');
     }
 
-    function switchTab(tab) { activeTab = tab; renderTabs(); renderRibbon(); }
+    function switchTab(tab) {
+      activeTab = tab;
+      renderTabs();
+      renderRibbon();
+    }
 
     function renderRibbon() {
       const p = document.getElementById('ribbonPanel');
@@ -637,197 +740,527 @@
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="document.getElementById('pdfLoader').click()"><span class="ico">📂</span>Open PDF</button>
-              <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print / PDF</button>
+              <button class="r-btn big" onclick="document.execCommand('paste')"><span class="ico">📋</span>Paste</button>
+              <div class="r-col">
+                <button class="r-btn" onclick="document.execCommand('cut')">✂ Cut</button>
+                <button class="r-btn" onclick="document.execCommand('copy')">📄 Copy</button>
+                <button class="r-btn" onclick="document.execCommand('removeFormat')">🧹 Clear</button>
+              </div>
             </div>
-            <div class="r-label">File</div>
+            <div class="r-label">Clipboard</div>
           </div>
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="switchMode('images')"><span class="ico">🖼</span>Img to PDF</button>
-              <button class="r-btn big" onclick="switchMode('text')"><span class="ico">📝</span>Text to PDF</button>
+              <div class="r-col">
+                <div class="r-row">
+                  <select class="r-select" onchange="document.execCommand('fontName',false,this.value)">
+                    <option>Segoe UI</option><option>Tahoma</option><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Georgia</option>
+                  </select>
+                  <select class="r-select" id="wordSizeSel" onchange="wordSizeIdx=parseInt(this.value,10);document.execCommand('fontSize',false,this.value)">
+                    <option value="1">8</option><option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">32</option>
+                  </select>
+                  <button class="r-btn" onclick="stepSize(1)">A▲</button>
+                  <button class="r-btn" onclick="stepSize(-1)">A▼</button>
+                  <button class="r-btn" onclick="toggleCase()">Aa</button>
+                </div>
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('bold')"><b>B</b></button>
+                  <button class="r-btn" onclick="document.execCommand('italic')"><i>I</i></button>
+                  <button class="r-btn" onclick="document.execCommand('underline')"><u>U</u></button>
+                  <button class="r-btn" onclick="document.execCommand('strikeThrough')"><s>ab</s></button>
+                  <button class="r-btn" onclick="document.execCommand('subscript')">x₂</button>
+                  <button class="r-btn" onclick="document.execCommand('superscript')">x²</button>
+                  <input class="r-color" type="color" title="Text Color" onchange="document.execCommand('foreColor',false,this.value)" />
+                  <input class="r-color" type="color" value="#ffff00" title="Highlight" onchange="document.execCommand('hiliteColor',false,this.value)" />
+                </div>
+              </div>
             </div>
-            <div class="r-label">Create</div>
+            <div class="r-label">Font</div>
           </div>
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="toggleInvert()"><span class="ico">🌙</span>Night Mode</button>
-              <button class="r-btn big" onclick="rotateView()"><span class="ico">↻</span>Rotate 90°</button>
+              <div class="r-col">
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('insertUnorderedList')">• List</button>
+                  <button class="r-btn" onclick="document.execCommand('insertOrderedList')">1. List</button>
+                  <button class="r-btn" onclick="document.execCommand('outdent')">⇤</button>
+                  <button class="r-btn" onclick="document.execCommand('indent')">⇥</button>
+                </div>
+                <div class="r-row">
+                  <button class="r-btn" onclick="document.execCommand('justifyLeft')">≡L</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyCenter')">≡C</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyRight')">≡R</button>
+                  <button class="r-btn" onclick="document.execCommand('justifyFull')">≡J</button>
+                  <select class="r-select" onchange="document.getElementById('wordPage').style.lineHeight=this.value">
+                    <option value="1.15">1.15</option><option value="1.6" selected>1.6</option><option value="2">2.0</option><option value="2.5">2.5</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <div class="r-label">Display</div>
+            <div class="r-label">Paragraph</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="style-card" onclick="applyStyle('P')"><span class="sample">AaBb</span>Normal</button>
+              <button class="style-card" onclick="applyStyle('H1')"><span class="sample" style="color:var(--accent);font-weight:700;">AaBb</span>Heading 1</button>
+              <button class="style-card" onclick="applyStyle('H2')"><span class="sample" style="color:var(--accent);">AaBb</span>Heading 2</button>
+              <button class="style-card" onclick="applyStyle('QUOTE')"><span class="sample" style="font-style:italic;">“Aa”</span>Quote</button>
+            </div>
+            <div class="r-label">Styles</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="toggleFindBar(true)"><span class="ico">🔍</span>Find</button>
+            </div>
+            <div class="r-label">Editing</div>
           </div>`;
-      } else if (activeTab === 'tools') {
+      } else if (activeTab === 'insert') {
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="document.getElementById('imgLoader').click()"><span class="ico">➕</span>Add Images</button>
-              <button class="r-btn big" onclick="clearImages()"><span class="ico">🗑</span>Clear Imgs</button>
-              <button class="r-btn big" onclick="switchMode('text')"><span class="ico">T</span>New Text PDF</button>
-              <button class="r-btn big" onclick="window.print()"><span class="ico">⬇</span>Save as PDF</button>
+              <button class="r-btn big" onclick="insertPageBreak()"><span class="ico">⤓</span>Page Break</button>
+              <button class="r-btn big" onclick="insertTablePrompt()"><span class="ico">⊞</span>Table</button>
+              <div class="r-col">
+                <button class="r-btn" onclick="modifyTable('addRow')">+ Row</button>
+                <button class="r-btn" onclick="modifyTable('addCol')">+ Col</button>
+              </div>
             </div>
-            <div class="r-label">PDF Tools</div>
+            <div class="r-label">Pages & Tables</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="document.getElementById('wordImageLoader').click()"><span class="ico">🖼</span>Picture</button>
+              <button class="r-btn big" onclick="insertShape('box')"><span class="ico">▭</span>Text Box</button>
+              <button class="r-btn big" onclick="insertShape('warn')"><span class="ico">⚠</span>Callout</button>
+              <button class="r-btn big" onclick="insertShape('pill')"><span class="ico">⬭</span>Banner</button>
+            </div>
+            <div class="r-label">Illustrations</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="insertLink()"><span class="ico">🔗</span>Link</button>
+              <button class="r-btn big" onclick="insertDate()"><span class="ico">📅</span>Date/Time</button>
+              <button class="r-btn big" onclick="document.execCommand('insertHorizontalRule')"><span class="ico">―</span>Divider</button>
+            </div>
+            <div class="r-label">Links & Text</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="document.getElementById('wordHeader').classList.toggle('show')"><span class="ico">▔</span>Header</button>
+              <button class="r-btn big" onclick="document.getElementById('wordFooter').classList.toggle('show')"><span class="ico">▁</span>Footer</button>
+            </div>
+            <div class="r-label">Header & Footer</div>
           </div>`;
-      } else if (activeTab === 'protection') {
+      } else if (activeTab === 'design') {
         p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setTheme('#185abd')"><span class="ico" style="color:#185abd">●</span>Blue</button>
+              <button class="r-btn big" onclick="setTheme('#107c41')"><span class="ico" style="color:#107c41">●</span>Emerald</button>
+              <button class="r-btn big" onclick="setTheme('#374151')"><span class="ico" style="color:#374151">●</span>Slate</button>
+              <button class="r-btn big" onclick="setTheme('#7c2d12')"><span class="ico" style="color:#7c2d12">●</span>Classic</button>
+            </div>
+            <div class="r-label">Themes</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setPageBg('#ffffff')"><span class="ico">⬜</span>White</button>
+              <button class="r-btn big" onclick="setPageBg('#fefce8')"><span class="ico" style="color:#eab308">■</span>Sepia</button>
+              <button class="r-btn big" onclick="setPageBg('#f1f5f9')"><span class="ico" style="color:#94a3b8">■</span>Soft Gray</button>
+            </div>
+            <div class="r-label">Page Color</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <select class="r-select" onchange="document.getElementById('wordWatermark').textContent=this.value">
+                <option value="">No Watermark</option>
+                <option value="CONFIDENTIAL">CONFIDENTIAL</option>
+                <option value="DRAFT">DRAFT</option>
+                <option value="محرمانه">محرمانه</option>
+                <option value="پیش‌نویس">پیش‌نویس</option>
+              </select>
+            </div>
+            <div class="r-label">Watermark</div>
+          </div>`;
+      } else if (activeTab === 'layout') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setMargins('56px 72px')"><span class="ico">⌺</span>Normal</button>
+              <button class="r-btn big" onclick="setMargins('28px 34px')"><span class="ico">▢</span>Narrow</button>
+              <button class="r-btn big" onclick="setMargins('72px 110px')"><span class="ico">▣</span>Wide</button>
+            </div>
+            <div class="r-label">Margins</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setOrientation(false)"><span class="ico">▯</span>Portrait</button>
+              <button class="r-btn big" onclick="setOrientation(true)"><span class="ico">▭</span>Landscape</button>
+            </div>
+            <div class="r-label">Orientation</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setColumns(1)"><span class="ico">☰</span>1 Col</button>
+              <button class="r-btn big" onclick="setColumns(2)"><span class="ico">☶</span>2 Cols</button>
+              <button class="r-btn big" onclick="setColumns(3)"><span class="ico">☷</span>3 Cols</button>
+            </div>
+            <div class="r-label">Columns</div>
+          </div>`;
+      } else if (activeTab === 'references') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="insertToc()"><span class="ico">📑</span>Table of Contents</button>
+            </div>
+            <div class="r-label">Contents</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="addFootnote()"><span class="ico">¹</span>Insert Footnote</button>
+              <button class="r-btn big" onclick="clearFootnotes()"><span class="ico">🗑</span>Clear Notes</button>
+            </div>
+            <div class="r-label">Footnotes</div>
+          </div>`;
+      } else if (activeTab === 'review') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="openStats()"><span class="ico">📊</span>Word Count</button>
+              <button class="r-btn big" onclick="addComment()"><span class="ico">💬</span>New Comment</button>
+              <button class="r-btn big" onclick="togglePane('commentsPane')"><span class="ico">📋</span>Show Comments</button>
+            </div>
+            <div class="r-label">Proofing & Comments</div>
+          </div>
           <div class="r-group">
             <div class="r-items">
               <button class="r-btn big" onclick="openPwdModal()"><span class="ico">🔒</span>Set Password</button>
-              <button class="r-btn big" onclick="clearPassword()"><span class="ico">🔓</span>Remove Lock</button>
+              <button class="r-btn big" onclick="clearPassword()"><span class="ico">🔓</span>Unlock</button>
             </div>
-            <div class="r-label">Security</div>
+            <div class="r-label">Protection</div>
           </div>`;
       } else if (activeTab === 'view') {
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="setZoom(100)"><span class="ico">🔍</span>100%</button>
-              <button class="r-btn big" onclick="changeZoom(15)"><span class="ico">➕</span>Zoom In</button>
-              <button class="r-btn big" onclick="changeZoom(-15)"><span class="ico">➖</span>Zoom Out</button>
-              <button class="r-btn big" onclick="toggleInvert()"><span class="ico">◐</span>Invert</button>
+              <button class="r-btn big" onclick="document.getElementById('wordRuler').classList.toggle('hidden')"><span class="ico">📏</span>Ruler</button>
+              <button class="r-btn big" onclick="togglePane('navPane')"><span class="ico">🧭</span>Navigation</button>
+              <button class="r-btn big" onclick="toggleFocusMode()"><span class="ico">⛶</span>Focus Mode</button>
             </div>
-            <div class="r-label">View</div>
+            <div class="r-label">Show</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="setZoom(100)"><span class="ico">🔍</span>100%</button>
+              <button class="r-btn big" onclick="changeZoom(20)"><span class="ico">➕</span>Zoom In</button>
+              <button class="r-btn big" onclick="changeZoom(-20)"><span class="ico">➖</span>Zoom Out</button>
+            </div>
+            <div class="r-label">Zoom</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="toggleDir()"><span class="ico">⇄</span>RTL / LTR</button>
+              <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print</button>
+            </div>
+            <div class="r-label">Window</div>
           </div>`;
       }
     }
 
-    function switchMode(next) {
-      mode = next;
-      ['viewer', 'images', 'text'].forEach(m => {
-        document.getElementById('card-' + m).classList.toggle('active', m === next);
-      });
-      renderStage();
-      updateInfo();
+    function onContentChanged() {
+      updateStatus();
+      refreshNavPane();
+      document.getElementById('saveState').textContent = 'Saving...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            name: docName,
+            html: document.getElementById('wordPage').innerHTML,
+            footnotes,
+            comments
+          }));
+          document.getElementById('saveState').textContent = 'Saved';
+        } catch {
+          document.getElementById('saveState').textContent = 'Local';
+        }
+      }, 600);
     }
 
-    function renderStage() {
-      const stage = document.getElementById('pdfStage');
-      const wm = document.getElementById('wmInput').value.trim();
-      const isLand = document.getElementById('orientSel').value === 'landscape';
-      const scale = currentZoom / 100;
-
-      if (mode === 'viewer') {
-        if (!currentPdfUrl) {
-          stage.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">PDF</div>
-              <h3>PDF Viewer Ready</h3>
-              <p style="font-size:12px;color:#6b7280;">Open a local PDF file to read, or use the tools to convert images and text to PDF.</p>
-              <div style="display:flex;gap:8px;">
-                <button class="btn-primary" onclick="document.getElementById('pdfLoader').click()">Open PDF File</button>
-                <button class="btn-secondary" onclick="document.getElementById('imgLoader').click()">Images to PDF</button>
-              </div>
-            </div>`;
-        } else {
-          stage.innerHTML = `<iframe class="pdf-frame" id="pdfFrame" src="${currentPdfUrl}" style="transform: scale(${scale}) rotate(${rotationDeg}deg);"></iframe>`;
-        }
-        return;
-      }
-
-      if (mode === 'images') {
-        if (!imageDataUrls.length) {
-          stage.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">🖼</div>
-              <h3>Images to PDF</h3>
-              <p style="font-size:12px;color:#6b7280;">Select one or more images to arrange on A4 pages and export via Print / Save as PDF.</p>
-              <button class="btn-primary" onclick="document.getElementById('imgLoader').click()">Select Images</button>
-            </div>`;
-        } else {
-          stage.innerHTML = imageDataUrls.map((src, i) => `
-            <div class="a4-sheet ${isLand ? 'landscape' : ''}" style="transform: scale(${scale});">
-              ${wm ? `<div class="wm-overlay">${escapeHtml(wm)}</div>` : ''}
-              <img src="${src}" alt="Page ${i + 1}" />
-            </div>`).join('');
-        }
-        return;
-      }
-
-      if (mode === 'text') {
-        stage.innerHTML = `
-          <div class="a4-sheet ${isLand ? 'landscape' : ''}" style="transform: scale(${scale});">
-            ${wm ? `<div class="wm-overlay">${escapeHtml(wm)}</div>` : ''}
-            <div class="a4-editor" id="a4Editor" contenteditable="true" oninput="textContentHtml=this.innerHTML">${textContentHtml}</div>
-          </div>`;
-      }
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.name) { docName = data.name; document.getElementById('docTitle').textContent = `${docName} - Word`; }
+        if (data.html) document.getElementById('wordPage').innerHTML = data.html;
+        if (Array.isArray(data.footnotes)) { footnotes = data.footnotes; renderFootnotes(); }
+        if (Array.isArray(data.comments)) { comments = data.comments; renderComments(); }
+      } catch {}
     }
 
-    function openPdfFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
-      currentPdfUrl = URL.createObjectURL(file);
-      currentFileName = file.name;
-      currentFileSize = (file.size / 1024).toFixed(1) + ' KB';
-      rotationDeg = 0;
-      document.getElementById('docTitle').textContent = `${file.name} - PDF`;
-      switchMode('viewer');
+    function stepSize(d) {
+      wordSizeIdx = Math.max(1, Math.min(7, wordSizeIdx + d));
+      document.execCommand('fontSize', false, String(wordSizeIdx));
+      const sel = document.getElementById('wordSizeSel');
+      if (sel) sel.value = String(wordSizeIdx);
+    }
+
+    function toggleCase() {
+      const sel = window.getSelection();
+      if (!sel || !sel.toString()) return;
+      const t = sel.toString();
+      document.execCommand('insertText', false, t === t.toUpperCase() ? t.toLowerCase() : t.toUpperCase());
+    }
+
+    function applyStyle(kind) {
+      document.execCommand('formatBlock', false, kind === 'QUOTE' ? 'blockquote' : kind);
+      onContentChanged();
+    }
+
+    function insertPageBreak() {
+      document.execCommand('insertHTML', false, `<hr class="page-break" /><p><br/></p>`);
+      onContentChanged();
+    }
+
+    function insertTablePrompt() {
+      const r = Math.max(1, Math.min(20, parseInt(prompt('Rows:', '3') || '0', 10)));
+      const c = Math.max(1, Math.min(10, parseInt(prompt('Columns:', '3') || '0', 10)));
+      if (!r || !c) return;
+      let html = '<table><tr>' + Array.from({length:c}, (_,i) => `<th>Header ${i+1}</th>`).join('') + '</tr>';
+      for (let i = 1; i < r; i++) html += '<tr>' + '<td>&nbsp;</td>'.repeat(c) + '</tr>';
+      document.execCommand('insertHTML', false, html + '</table><p></p>');
+      onContentChanged();
+    }
+
+    function modifyTable(action) {
+      const tables = document.querySelectorAll('#wordPage table');
+      if (!tables.length) { alert('Insert a table first.'); return; }
+      const tbl = tables[tables.length - 1];
+      if (action === 'addRow') {
+        const cols = tbl.rows[0]?.cells.length || 3;
+        const tr = tbl.insertRow();
+        for (let i = 0; i < cols; i++) tr.insertCell().innerHTML = '&nbsp;';
+      } else if (action === 'addCol') {
+        Array.from(tbl.rows).forEach((row, idx) => {
+          const cell = document.createElement(idx === 0 ? 'th' : 'td');
+          cell.innerHTML = idx === 0 ? 'Column' : '&nbsp;';
+          row.appendChild(cell);
+        });
+      }
+      onContentChanged();
+    }
+
+    function insertShape(kind) {
+      const cls = kind === 'warn' ? 'word-shape warn' : kind === 'pill' ? 'word-shape pill' : 'word-shape';
+      document.execCommand('insertHTML', false, `<div class="${cls}" contenteditable="true">Editable shape / callout text...</div><p></p>`);
+      onContentChanged();
+    }
+
+    function insertImageFile(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.execCommand('insertHTML', false, `<img src="${reader.result}" alt="image" /><p></p>`); onContentChanged(); };
+      reader.readAsDataURL(file);
       e.target.value = '';
     }
 
-    function loadImagesForPdf(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      let loaded = 0;
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          imageDataUrls.push(reader.result);
-          loaded++;
-          if (loaded === files.length) {
-            currentFileName = `${imageDataUrls.length} image(s)`;
-            switchMode('images');
-          }
-        };
-        reader.readAsDataURL(file);
+    function insertLink() { const url = prompt('URL:', 'https://'); if (url) document.execCommand('createLink', false, url); }
+    function insertDate() { document.execCommand('insertText', false, new Date().toLocaleString()); onContentChanged(); }
+
+    function insertToc() {
+      const headings = Array.from(document.querySelectorAll('#wordPage h1, #wordPage h2'));
+      const items = headings.map((h, i) => {
+        const id = h.id || ('sec-' + i);
+        h.id = id;
+        const pad = h.tagName === 'H2' ? 'style="padding-inline-start:16px;"' : '';
+        return `<li ${pad}><a href="#${id}">${escapeHtml(h.innerText)}</a></li>`;
+      }).join('') || '<li>No headings found yet (use Heading 1 / Heading 2).</li>';
+      document.execCommand('insertHTML', false, `<div class="toc-box" contenteditable="false"><h3>Table of Contents</h3><ul>${items}</ul></div><p></p>`);
+      onContentChanged();
+    }
+
+    function addFootnote() {
+      const note = prompt('Footnote text:');
+      if (!note) return;
+      const idx = footnotes.length + 1;
+      footnotes.push(note);
+      document.execCommand('insertHTML', false, `<sup style="color:var(--accent);font-weight:700;">[${idx}]</sup>`);
+      renderFootnotes();
+      onContentChanged();
+    }
+
+    function renderFootnotes() {
+      const box = document.getElementById('wordFootnotes');
+      const list = document.getElementById('footnoteList');
+      if (!footnotes.length) { box.classList.remove('show'); list.innerHTML = ''; return; }
+      box.classList.add('show');
+      list.innerHTML = footnotes.map(f => `<li>${escapeHtml(f)}</li>`).join('');
+    }
+
+    function clearFootnotes() { footnotes = []; renderFootnotes(); onContentChanged(); }
+
+    function addComment() {
+      const sel = window.getSelection();
+      const quote = sel ? sel.toString().trim() : '';
+      if (!quote) { alert('Select text first to add a comment.'); return; }
+      const note = prompt('Comment:');
+      if (!note) return;
+      comments.push({ id: Date.now(), quote, note });
+      document.execCommand('insertHTML', false, `<span class="word-comment" title="${escapeHtml(note)}">${escapeHtml(quote)}</span>`);
+      renderComments();
+      document.getElementById('commentsPane').classList.add('open');
+      onContentChanged();
+    }
+
+    function renderComments() {
+      const list = document.getElementById('commentsList');
+      if (!comments.length) {
+        list.innerHTML = '<div style="font-size:11.5px;color:#6b7280;">No comments yet.</div>';
+        return;
+      }
+      list.innerHTML = comments.map((c, i) => `
+        <div class="cmt-card">
+          <div class="cmt-quote">“${escapeHtml(c.quote.slice(0, 60))}”</div>
+          <div>${escapeHtml(c.note)}</div>
+          <button class="cmt-del" onclick="deleteComment(${i})">Delete</button>
+        </div>`).join('');
+    }
+
+    function deleteComment(i) { comments.splice(i, 1); renderComments(); onContentChanged(); }
+
+    function refreshNavPane() {
+      const list = document.getElementById('navList');
+      const headings = Array.from(document.querySelectorAll('#wordPage h1, #wordPage h2'));
+      if (!headings.length) {
+        list.innerHTML = '<div style="font-size:11.5px;color:#6b7280;">Add Heading 1 or 2 to see document outline.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      headings.forEach(h => {
+        const div = document.createElement('div');
+        div.className = 'nav-item' + (h.tagName === 'H2' ? ' h2' : '');
+        div.textContent = h.innerText || '(empty heading)';
+        div.onclick = () => h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        list.appendChild(div);
       });
-      e.target.value = '';
     }
 
-    function clearImages() {
-      imageDataUrls = [];
-      if (mode === 'images') renderStage();
-      updateInfo();
+    function togglePane(id) {
+      document.getElementById(id).classList.toggle('open');
+      if (id === 'navPane') refreshNavPane();
     }
 
-    function updateWatermark() {
-      if (mode !== 'viewer') renderStage();
+    function setTheme(hex) { document.documentElement.style.setProperty('--accent', hex); }
+    function setPageBg(hex) { document.getElementById('wordSheetWrap').style.background = hex; }
+    function setMargins(pad) { document.getElementById('wordPage').style.padding = pad; }
+    function setOrientation(land) {
+      const w = document.getElementById('wordSheetWrap');
+      w.style.width = land ? '1080px' : '794px';
+      w.style.minHeight = land ? '740px' : '1080px';
     }
-
-    function toggleInvert() {
-      document.getElementById('pdfStage').classList.toggle('invert-mode');
+    function setColumns(cols) {
+      const el = document.getElementById('wordPage');
+      el.style.columnCount = String(cols);
+      el.style.columnGap = cols > 1 ? '32px' : '0';
     }
-
-    function rotateView() {
-      rotationDeg = (rotationDeg + 90) % 360;
-      if (mode === 'viewer' && currentPdfUrl) renderStage();
-    }
-
-    function setZoom(val) {
-      currentZoom = Math.max(50, Math.min(160, parseInt(val, 10)));
-      document.getElementById('zoomSlider').value = currentZoom;
-      document.getElementById('zoomLabel').textContent = currentZoom + '%';
-      renderStage();
-    }
-    function changeZoom(d) { setZoom(currentZoom + d); }
 
     function toggleDir() {
       const isRtl = document.documentElement.dir === 'rtl';
       document.documentElement.dir = isRtl ? 'ltr' : 'rtl';
       document.getElementById('dirBtn').textContent = isRtl ? 'FA / RTL' : 'EN / LTR';
     }
+    function toggleFocusMode() {
+      document.body.classList.toggle('focus-mode');
+      document.getElementById('focusBtn').textContent = document.body.classList.contains('focus-mode') ? 'Exit Focus' : 'Focus';
+    }
+    function toggleFindBar(open) {
+      const b = document.getElementById('findBar');
+      if (open === true) b.classList.add('open'); else b.classList.toggle('open');
+      if (b.classList.contains('open')) document.getElementById('findInput').focus();
+    }
+    function findInWord() { const q = document.getElementById('findInput').value; if (q) window.find(q, false, false, true); }
+    function replaceAllInWord() {
+      const q = document.getElementById('findInput').value;
+      const r = document.getElementById('replaceInput').value;
+      if (!q) return;
+      const pg = document.getElementById('wordPage');
+      pg.innerHTML = pg.innerHTML.split(q).join(r);
+      onContentChanged();
+    }
 
-    function updateInfo() {
-      document.getElementById('docInfo').innerHTML = `
-        Mode: <b>${mode.toUpperCase()}</b><br />
-        File: ${escapeHtml(currentFileName)}<br />
-        ${currentFileSize ? `Size: ${currentFileSize}<br />` : ''}
-        Images: ${imageDataUrls.length}`;
-      document.getElementById('statusLeft').textContent = `Mode: ${mode.toUpperCase()}  |  ${currentFileName}`;
+    function openStats() {
+      const text = document.getElementById('wordPage').innerText.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const chars = text.length;
+      const noSpace = text.replace(/\s+/g, '').length;
+      const paras = text ? text.split(/\n+/).filter(Boolean).length : 0;
+      document.getElementById('statsBody').innerHTML = `
+        <div><b>Words:</b> ${words}</div>
+        <div><b>Characters:</b> ${chars}</div>
+        <div><b>Without spaces:</b> ${noSpace}</div>
+        <div><b>Paragraphs:</b> ${paras}</div>
+        <div><b>Footnotes:</b> ${footnotes.length}</div>
+        <div><b>Comments:</b> ${comments.length}</div>
+        <div><b>Reading time:</b> ~${Math.max(1, Math.ceil(words / 200))} min</div>`;
+      document.getElementById('statsModal').classList.add('open');
+    }
+
+    function setZoom(val) {
+      currentZoom = Math.max(50, Math.min(180, parseInt(val, 10)));
+      document.getElementById('zoomSlider').value = currentZoom;
+      document.getElementById('zoomLabel').textContent = currentZoom + '%';
+      document.getElementById('wordSheetWrap').style.transform = `scale(${currentZoom / 100})`;
+    }
+    function changeZoom(d) { setZoom(currentZoom + d); }
+
+    function updateStatus() {
+      const text = document.getElementById('wordPage').innerText.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const pages = document.querySelectorAll('#wordPage .page-break').length + 1;
+      document.getElementById('statusLeft').textContent = `Page 1 of ${pages}  |  ${words} words`;
+    }
+
+    function renameDoc() {
+      const n = prompt('Document name:', docName);
+      if (n && n.trim()) { docName = n.trim(); document.getElementById('docTitle').textContent = `${docName} - Word`; onContentChanged(); }
+    }
+    function newDoc() {
+      if (!confirm('Create a new blank document?')) return;
+      document.getElementById('wordPage').innerHTML = '<h1>Untitled Document</h1><p></p>';
+      footnotes = []; comments = []; renderFootnotes(); renderComments(); onContentChanged();
+    }
+    function buildExportHtml() {
+      const fnHtml = footnotes.length ? `<hr/><ol>${footnotes.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ol>` : '';
+      return `<!DOCTYPE html><html dir="${document.documentElement.dir}"><head><meta charset="utf-8"><title>${escapeHtml(docName)}</title></head><body>${document.getElementById('wordPage').innerHTML}${fnHtml}</body></html>`;
+    }
+    function download(name, content, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+    }
+    function exportDoc() { download(`${docName}.doc`, buildExportHtml(), 'application/msword'); }
+    function exportHtml() { download(`${docName}.html`, buildExportHtml(), 'text/html;charset=utf-8'); }
+    function openLocalFile(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const pg = document.getElementById('wordPage');
+        if (file.name.endsWith('.html') || file.name.endsWith('.htm') || file.name.endsWith('.doc')) pg.innerHTML = reader.result;
+        else pg.innerText = reader.result;
+        docName = file.name.replace(/\.[^.]+$/, '');
+        document.getElementById('docTitle').textContent = `${docName} - Word`;
+        onContentChanged();
+      };
+      reader.readAsText(file);
     }
 
     function toggleFileMenu(e) { e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
     function closeFileMenu() { document.getElementById('fileMenu').classList.remove('open'); }
     document.addEventListener('click', closeFileMenu);
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFindBar(true); }
+    });
 
     function openPwdModal() { document.getElementById('pwdModal').classList.add('open'); }
     function closePwdModal() { document.getElementById('pwdModal').classList.remove('open'); }
@@ -842,13 +1275,14 @@
     function clearPassword() { docPassword = ''; document.getElementById('pwdStatus').textContent = 'Unprotected'; }
 
     function escapeHtml(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    loadSavedState();
     renderTabs();
     renderRibbon();
-    renderStage();
-    updateInfo();
+    updateStatus();
+    refreshNavPane();
   </script>
 </body>
 </html>
