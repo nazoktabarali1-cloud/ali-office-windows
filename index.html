@@ -138,15 +138,15 @@
       flex: 1;
       overflow-y: auto;
       background: var(--bg-workspace);
-      padding: 28px 32px;
+      padding: 26px 32px;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
 
     /* Welcome Banner */
@@ -200,12 +200,17 @@
     }
     .btn-secondary:hover { background: #f3f4f6; }
 
-    /* Section Title */
+    /* Section Header */
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
     .sec-title {
       font-size: 13.5px;
       font-weight: 700;
       color: #374151;
-      margin-bottom: 10px;
     }
 
     /* 5 Module Cards Grid */
@@ -244,7 +249,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
     }
     .mod-card h3 {
@@ -263,7 +268,7 @@
       color: var(--m-color, var(--accent));
     }
 
-    /* Quick Actions Strip */
+    /* Quick Actions Grid */
     .quick-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -286,6 +291,63 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    /* Recent Files List */
+    .recent-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .recent-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .recent-row:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .recent-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+    .recent-path {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: start;
+    }
+    .recent-badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #f3f4f6;
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .recent-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 6px 4px;
     }
 
     /* Status Bar */
@@ -346,14 +408,16 @@
 
         <!-- 5 Modules Grid -->
         <section>
-          <div class="sec-title" data-fa="برنامه‌های مجموعه" data-en="Applications">برنامه‌های مجموعه</div>
+          <div class="sec-header">
+            <div class="sec-title" data-fa="برنامه‌های مجموعه" data-en="Applications">برنامه‌های مجموعه</div>
+          </div>
           <div class="modules-grid">
             <a href="word.html" class="mod-card" style="--m-color: var(--c-word);">
               <div class="mod-icon">W</div>
               <h3 data-fa="ورد (Word)" data-en="Word">ورد (Word)</h3>
-              <p data-fa="ویرایشگر استاندارد با ریبون کامل، استایل‌ها، جدول، هدر/فوتر، واترمارک و چاپ."
-                 data-en="Standard ribbon editor with styles, tables, header/footer, watermark, and print.">
-                ویرایشگر استاندارد با ریبون کامل، استایل‌ها، جدول، هدر/فوتر، واترمارک و چاپ.
+              <p data-fa="ویرایشگر استاندارد با ریبون کامل، فهرست مطالب، پاورقی، کامنت و خروجی واقعی .docx."
+                 data-en="Standard ribbon editor with TOC, footnotes, comments, and real .docx export.">
+                ویرایشگر استاندارد با ریبون کامل، فهرست مطالب، پاورقی، کامنت و خروجی واقعی .docx.
               </p>
               <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
             </a>
@@ -361,9 +425,9 @@
             <a href="excel.html" class="mod-card" style="--m-color: var(--c-excel);">
               <div class="mod-icon">X</div>
               <h3 data-fa="اکسل (Excel)" data-en="Excel">اکسل (Excel)</h3>
-              <p data-fa="صفحات گسترده، نوار فرمول، محاسبات خودکار و مدیریت چند شیت."
-                 data-en="Spreadsheets, formula bar, automatic calculations, and multi-sheet workspace.">
-                صفحات گسترده، نوار فرمول، محاسبات خودکار و مدیریت چند شیت.
+              <p data-fa="صفحات گسترده، نوار فرمول، نمودار ستونی، مرتب‌سازی و خروجی واقعی .xlsx."
+                 data-en="Spreadsheets, formula bar, column charts, sorting, and real .xlsx export.">
+                صفحات گسترده، نوار فرمول، نمودار ستونی، مرتب‌سازی و خروجی واقعی .xlsx.
               </p>
               <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
             </a>
@@ -371,9 +435,9 @@
             <a href="slides.html" class="mod-card" style="--m-color: var(--c-slides);">
               <div class="mod-icon">P</div>
               <h3 data-fa="پاورپوینت (Slides)" data-en="PowerPoint">پاورپوینت (Slides)</h3>
-              <p data-fa="ساخت اسلاید ۱۶:۹، پنل بندانگشتی، یادداشت سخنران، تم‌ها و نمایش تمام‌صفحه."
-                 data-en="16:9 slides, thumbnails, speaker notes, themes, and fullscreen slideshow.">
-                ساخت اسلاید ۱۶:۹، پنل بندانگشتی، یادداشت سخنران، تم‌ها و نمایش تمام‌صفحه.
+              <p data-fa="اسلاید ۱۶:۹، قلم آزاد، ترنزیشن، یادداشت سخنران، نمایش تمام‌صفحه و خروجی .pptx."
+                 data-en="16:9 slides, drawing tool, transitions, speaker notes, slideshow, and .pptx export.">
+                اسلاید ۱۶:۹، قلم آزاد، ترنزیشن، یادداشت سخنران، نمایش تمام‌صفحه و خروجی .pptx.
               </p>
               <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
             </a>
@@ -381,9 +445,9 @@
             <a href="pdf.html" class="mod-card" style="--m-color: var(--c-pdf);">
               <div class="mod-icon">PDF</div>
               <h3 data-fa="پی‌دی‌اف (PDF)" data-en="PDF">پی‌دی‌اف (PDF)</h3>
-              <p data-fa="نمایشگر داخلی PDF، حالت شب، تبدیل عکس و متن به PDF و واترمارک."
-                 data-en="Built-in PDF viewer, night mode, image/text to PDF, and watermark.">
-                نمایشگر داخلی PDF، حالت شب، تبدیل عکس و متن به PDF و واترمارک.
+              <p data-fa="نمایشگر PDF، هایلایت، اشکال، مهر و امضا، ویرایشگر A4، واترمارک و حالت شب."
+                 data-en="PDF viewer, highlighter, shapes, stamps, signature, A4 editor, watermark, and night mode.">
+                نمایشگر PDF، هایلایت، اشکال، مهر و امضا، ویرایشگر A4، واترمارک و حالت شب.
               </p>
               <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
             </a>
@@ -391,9 +455,9 @@
             <a href="tools.html" class="mod-card" style="--m-color: var(--c-tools);">
               <div class="mod-icon">⇄</div>
               <h3 data-fa="ابزارها (Tools)" data-en="Tools">ابزارها (Tools)</h3>
-              <p data-fa="تبدیل ورد و عکس به PDF، CSV ↔ JSON، تبدیل فرمت تصویر، Markdown و ابزار متن."
-                 data-en="Word & images to PDF, CSV ↔ JSON, image converter, Markdown, and text tools.">
-                تبدیل ورد و عکس به PDF، CSV ↔ JSON، تبدیل فرمت تصویر، Markdown و ابزار متن.
+              <p data-fa="مجموعه مبدل‌های آفلاین: ورد و عکس به PDF، CSV ↔ JSON، تصویر، Markdown و ابزار متن فارسی."
+                 data-en="Offline converters: Word/images to PDF, CSV ↔ JSON, image tools, Markdown, and text utilities.">
+                مجموعه مبدل‌های آفلاین: ورد و عکس به PDF، CSV ↔ JSON، تصویر، Markdown و ابزار متن فارسی.
               </p>
               <span class="mod-open" data-fa="باز کردن ←" data-en="Open →">باز کردن ←</span>
             </a>
@@ -402,24 +466,37 @@
 
         <!-- Quick Actions -->
         <section>
-          <div class="sec-title" data-fa="دسترسی سریع" data-en="Quick Actions">دسترسی سریع</div>
+          <div class="sec-header">
+            <div class="sec-title" data-fa="دسترسی سریع" data-en="Quick Actions">دسترسی سریع</div>
+          </div>
           <div class="quick-grid">
             <a href="word.html" class="quick-item">
               <span>📝</span>
               <span data-fa="ایجاد گزارش یا نامه در ورد" data-en="Create a report or letter in Word">ایجاد گزارش یا نامه در ورد</span>
             </a>
+            <a href="excel.html" class="quick-item">
+              <span>📈</span>
+              <span data-fa="ساخت جدول و فرمول در اکسل" data-en="Build a table & formulas in Excel">ساخت جدول و فرمول در اکسل</span>
+            </a>
             <a href="pdf.html" class="quick-item">
               <span>📂</span>
-              <span data-fa="باز کردن فایل PDF محلی" data-en="Open a local PDF file">باز کردن فایل PDF محلی</span>
-            </a>
-            <a href="slides.html" class="quick-item">
-              <span>▶</span>
-              <span data-fa="ساخت ارائه جدید (Slides)" data-en="Create a new presentation">ساخت ارائه جدید (Slides)</span>
+              <span data-fa="باز کردن و هایلایت فایل PDF" data-en="Open & highlight a PDF file">باز کردن و هایلایت فایل PDF</span>
             </a>
             <a href="tools.html" class="quick-item">
               <span>🔄</span>
               <span data-fa="تبدیل فرمت اسناد و تصاویر" data-en="Convert documents & images">تبدیل فرمت اسناد و تصاویر</span>
             </a>
+          </div>
+        </section>
+
+        <!-- Recent Files -->
+        <section>
+          <div class="sec-header">
+            <div class="sec-title" data-fa="فایل‌های اخیر" data-en="Recent Files">فایل‌های اخیر</div>
+            <button class="btn-secondary" style="padding:4px 10px;font-size:11.5px;" onclick="clearRecent()" data-fa="پاک‌کردن لیست" data-en="Clear List">پاک‌کردن لیست</button>
+          </div>
+          <div class="recent-box" id="recentList">
+            <span class="recent-empty" data-fa="هنوز فایلی باز یا ذخیره نشده است." data-en="No recent files yet.">هنوز فایلی باز یا ذخیره نشده است.</span>
           </div>
         </section>
       </div>
@@ -428,7 +505,7 @@
     <!-- Status Bar -->
     <div class="statusbar">
       <span id="statusLeft" data-fa="آماده — ۵ ماژول فعال" data-en="Ready — 5 modules">آماده — ۵ ماژول فعال</span>
-      <span>Ali Office Desktop v1.0</span>
+      <span>Ali Office Desktop v1.1</span>
     </div>
   </div>
 
@@ -444,6 +521,49 @@
         el.textContent = toEn ? el.dataset.en : el.dataset.fa;
       });
     }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function loadRecentFiles() {
+      const box = document.getElementById('recentList');
+      if (!window.aliOffice || !window.aliOffice.getRecentFiles) return;
+      try {
+        const list = await window.aliOffice.getRecentFiles();
+        if (!list || !list.length) {
+          const isEn = document.documentElement.dir === 'ltr';
+          box.innerHTML = `<span class="recent-empty" data-fa="هنوز فایلی باز یا ذخیره نشده است." data-en="No recent files yet.">${isEn ? 'No recent files yet.' : 'هنوز فایلی باز یا ذخیره نشده است.'}</span>`;
+          return;
+        }
+        const mapPage = {
+          docx: 'word.html',
+          doc: 'word.html',
+          xlsx: 'excel.html',
+          csv: 'excel.html',
+          pptx: 'slides.html',
+          json: 'slides.html',
+          pdf: 'pdf.html'
+        };
+        box.innerHTML = list.map(item => `
+          <a href="${mapPage[item.type] || 'word.html'}" class="recent-row">
+            <div class="recent-meta">
+              <b>${escapeHtml(item.name || 'Untitled')}</b>
+              <span class="recent-path">${escapeHtml(item.path || '')}</span>
+            </div>
+            <span class="recent-badge">${escapeHtml((item.type || 'FILE').toUpperCase())}</span>
+          </a>`).join('');
+      } catch {}
+    }
+
+    async function clearRecent() {
+      if (window.aliOffice && window.aliOffice.clearRecentFiles) {
+        await window.aliOffice.clearRecentFiles();
+      }
+      loadRecentFiles();
+    }
+
+    loadRecentFiles();
   </script>
 </body>
 </html>
