@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali Office - Excel</title>
+  <title>Ali Office - Excel Pro</title>
   <style>
     :root {
       --accent: #107c41;
@@ -53,6 +53,7 @@
       gap: 10px;
       flex-shrink: 0;
     }
+
     .qat { display: flex; align-items: center; gap: 4px; }
     .qat button, .qat a {
       background: transparent;
@@ -70,7 +71,13 @@
     }
     .qat button:hover, .qat a:hover { background: rgba(255,255,255,0.18); }
 
-    .doc-title { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .doc-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .top-actions { display: flex; align-items: center; gap: 6px; }
     .top-actions button {
@@ -96,7 +103,9 @@
       gap: 2px;
       user-select: none;
       flex-shrink: 0;
+      overflow-x: auto;
     }
+
     .ribbon-tab {
       border: none;
       background: transparent;
@@ -106,6 +115,7 @@
       cursor: pointer;
       border-top-left-radius: 4px;
       border-top-right-radius: 4px;
+      white-space: nowrap;
     }
     .ribbon-tab:hover { background: rgba(0,0,0,0.05); }
     .ribbon-tab.active {
@@ -138,6 +148,7 @@
       overflow-x: auto;
       flex-shrink: 0;
     }
+
     .r-group {
       display: flex;
       flex-direction: column;
@@ -171,7 +182,7 @@
     .r-btn.big {
       flex-direction: column;
       height: 56px;
-      min-width: 54px;
+      min-width: 52px;
       padding: 4px 7px;
       font-size: 11px;
     }
@@ -207,8 +218,9 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .formula-bar.hidden { display: none; }
     .cell-ref {
-      width: 68px;
+      width: 72px;
       height: 22px;
       border: 1px solid var(--border);
       text-align: center;
@@ -221,25 +233,25 @@
       font-style: italic;
       font-weight: 700;
       color: #4b5563;
-      padding: 0 8px;
+      padding: 0 7px;
       border-inline: 1px solid var(--border-light);
+      user-select: none;
     }
     .fx-input {
       flex: 1;
       height: 22px;
       border: 1px solid var(--border);
-      padding: 0 8px;
+      padding: 0 7px;
       font-size: 12.5px;
       outline: none;
     }
     .fx-input:focus { border-color: var(--accent); }
 
     /* Spreadsheet Grid */
-    .grid-wrap {
+    .excel-grid-wrap {
       flex: 1;
       overflow: auto;
       background: #fff;
-      position: relative;
     }
     .excel-table {
       border-collapse: collapse;
@@ -253,41 +265,55 @@
       font-size: 11.5px;
       color: #374151;
       height: 24px;
-      min-width: 96px;
-      width: 96px;
+      min-width: 98px;
       text-align: center;
       user-select: none;
       position: sticky;
       top: 0;
       z-index: 2;
     }
+    .excel-table th.active-hdr {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
     .excel-table th.row-hdr {
       min-width: 42px;
       width: 42px;
       position: sticky;
-      left: 0;
-      z-index: 3;
+      inset-inline-start: 0;
+      z-index: 1;
     }
-    .excel-table th.corner { left: 0; z-index: 4; }
-    .excel-table th.active-hdr { background: var(--accent-soft); color: var(--accent); }
-
+    .excel-table th.corner-hdr {
+      z-index: 3;
+      inset-inline-start: 0;
+    }
     .excel-table td {
       border: 1px solid #e5e7eb;
-      height: 25px;
+      height: 24px;
       padding: 0 6px;
       font-size: 12.5px;
       outline: none;
       white-space: nowrap;
       overflow: hidden;
       cursor: cell;
-      color: #111827;
+      background: #fff;
     }
-    .no-gridlines .excel-table td { border-color: transparent; }
+    .excel-table.no-grid td { border-color: transparent; }
     .excel-table td.selected {
       outline: 2px solid var(--accent);
       outline-offset: -2px;
+      z-index: 1;
+      position: relative;
     }
-    .excel-table tr.hidden-row { display: none; }
+    .excel-table tr.frozen td {
+      position: sticky;
+      top: 24px;
+      z-index: 1;
+      background: #f8fafc;
+      font-weight: 600;
+      border-bottom: 2px solid #9ca3af;
+    }
 
     /* Sheet Tabs Bar */
     .sheet-bar {
@@ -304,12 +330,13 @@
     .sheet-tab {
       border: 1px solid transparent;
       background: transparent;
-      padding: 4px 12px;
+      padding: 3px 12px;
       font-size: 12px;
       cursor: pointer;
       border-bottom: 2px solid transparent;
       white-space: nowrap;
     }
+    .sheet-tab:hover { background: rgba(0,0,0,0.05); }
     .sheet-tab.active {
       background: #fff;
       color: var(--accent);
@@ -392,12 +419,42 @@
     .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; }
     .modal-body input[type="password"] { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 3px; padding: 0 8px; }
     .modal-ftr { display: flex; justify-content: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-light); }
-    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 3px; padding: 6px 24px; cursor: pointer; font-weight: 600; }
-    .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 20px; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 3px; padding: 6px 22px; cursor: pointer; font-weight: 600; }
+    .btn-secondary { background: #fff; color: #1f2937; border: 1px solid var(--border); border-radius: 3px; padding: 6px 18px; cursor: pointer; }
+
+    /* Bar Chart inside modal */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 180px;
+      padding: 12px;
+      border: 1px solid var(--border-light);
+      background: #fafafa;
+      border-radius: 4px;
+    }
+    .chart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 44px;
+      background: var(--accent);
+      border-radius: 3px 3px 0 0;
+      min-height: 4px;
+    }
+    .chart-val { font-size: 10.5px; font-weight: 600; }
+    .chart-lbl { font-size: 10px; color: var(--text-muted); }
 
     @media print {
       .titlebar, .ribbon-tabs, .ribbon-panel, .formula-bar, .sheet-bar, .statusbar { display: none !important; }
-      .grid-wrap { overflow: visible; }
+      .excel-grid-wrap { overflow: visible; }
       .excel-table { transform: none !important; }
     }
   </style>
@@ -409,11 +466,12 @@
       <div class="qat">
         <a href="index.html" title="Home">🏠</a>
         <button title="Export CSV" onclick="exportCsv()">💾</button>
-        <button title="Undo" onclick="undo()">↶</button>
         <button title="Set Password" onclick="openPwdModal()">🔒</button>
+        <button title="Print" onclick="window.print()">🖨️</button>
       </div>
       <div class="doc-title" id="docTitle">Book1 - Excel</div>
       <div class="top-actions">
+        <span id="saveState" style="font-size:11px;opacity:0.85;">Saved</span>
         <button onclick="renameBook()">Rename</button>
         <button onclick="toggleDir()" id="dirBtn">FA / RTL</button>
       </div>
@@ -424,44 +482,45 @@
 
     <!-- File Menu -->
     <div class="file-menu" id="fileMenu">
-      <button onclick="newBook(); closeFileMenu();">New Workbook</button>
-      <button onclick="document.getElementById('csvLoader').click(); closeFileMenu();">Open CSV...</button>
-      <button onclick="exportCsv(); closeFileMenu();">Save as CSV</button>
-      <button onclick="exportJson(); closeFileMenu();">Backup Workbook (.json)</button>
+      <button onclick="newWorkbook(); closeFileMenu();">New Workbook</button>
+      <button onclick="document.getElementById('csvLoader').click(); closeFileMenu();">Import CSV...</button>
+      <button onclick="exportCsv(); closeFileMenu();">Export CSV (Excel)</button>
+      <button onclick="exportJson(); closeFileMenu();">Export JSON</button>
       <hr />
       <button onclick="openPwdModal(); closeFileMenu();">Set Password...</button>
       <button onclick="window.print(); closeFileMenu();">Print</button>
     </div>
-    <input type="file" id="csvLoader" accept=".csv,.json" hidden onchange="openFile(event)" />
+    <input type="file" id="csvLoader" accept=".csv,.txt" hidden onchange="importCsvFile(event)" />
 
     <!-- Ribbon Panel -->
     <div class="ribbon-panel" id="ribbonPanel"></div>
 
     <!-- Formula Bar -->
-    <div class="formula-bar">
+    <div class="formula-bar" id="formulaBar">
       <div class="cell-ref" id="cellRef">A1</div>
       <div class="fx-label">fx</div>
-      <input class="fx-input" id="fxInput" placeholder="Value or formula (e.g. =SUM(A1:A3), =AVERAGE(B1:B5), =A1+A2)" onkeydown="if(event.key==='Enter') applyFormulaBar()" />
+      <button class="r-btn" title="Cancel" onclick="cancelFormulaBar()">✕</button>
       <button class="r-btn" title="Apply" onclick="applyFormulaBar()">✓</button>
-      <button class="r-btn" title="Clear" onclick="clearCell()">✕</button>
+      <input class="fx-input" id="fxInput" placeholder="Enter value or formula (e.g. =SUM(A1:A5), =A1+B1)" onkeydown="if(event.key==='Enter') applyFormulaBar()" />
     </div>
 
-    <!-- Grid -->
-    <div class="grid-wrap" id="gridWrap">
+    <!-- Spreadsheet Grid -->
+    <div class="excel-grid-wrap">
       <table class="excel-table" id="excelTable"></table>
     </div>
 
-    <!-- Sheet Tabs -->
+    <!-- Sheet Tabs Bar -->
     <div class="sheet-bar" id="sheetBar"></div>
 
     <!-- Status Bar -->
     <div class="statusbar">
       <div class="status-left" id="statusLeft">Ready</div>
       <div class="status-right">
+        <span id="colStats"></span>
         <span id="pwdStatus">Unprotected</span>
         <div class="zoom-wrap">
           <button class="r-btn" onclick="changeZoom(-10)">−</button>
-          <input type="range" id="zoomSlider" min="60" max="160" value="100" oninput="setZoom(this.value)" />
+          <input type="range" id="zoomSlider" min="60" max="150" value="100" oninput="setZoom(this.value)" />
           <button class="r-btn" onclick="changeZoom(10)">+</button>
           <span id="zoomLabel">100%</span>
         </div>
@@ -469,13 +528,34 @@
     </div>
   </div>
 
+  <!-- Chart Modal -->
+  <div class="modal-backdrop" id="chartModal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <span id="chartTitle">Column Chart</span>
+        <button class="r-btn" onclick="document.getElementById('chartModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+      <div class="modal-ftr">
+        <button class="btn-primary" onclick="document.getElementById('chartModal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Password Modal -->
   <div class="modal-backdrop" id="pwdModal">
     <div class="modal-box">
-      <div class="modal-hdr"><span>Set password</span><button class="r-btn" onclick="closePwdModal()">✕</button></div>
+      <div class="modal-hdr">
+        <span>Set password</span>
+        <button class="r-btn" onclick="closePwdModal()">✕</button>
+      </div>
       <div class="modal-body">
-        <label>Password</label><input type="password" id="pwd1" />
-        <label>Repeat password</label><input type="password" id="pwd2" />
+        <label>Password</label>
+        <input type="password" id="pwd1" />
+        <label>Repeat password</label>
+        <input type="password" id="pwd2" />
       </div>
       <div class="modal-ftr">
         <button class="btn-primary" onclick="confirmPassword()">OK</button>
@@ -484,61 +564,59 @@
     </div>
   </div>
 
-  <!-- Chart Modal -->
-  <div class="modal-backdrop" id="chartModal">
-    <div class="modal-box">
-      <div class="modal-hdr"><span id="chartTitle">Column Chart</span><button class="r-btn" onclick="document.getElementById('chartModal').classList.remove('open')">✕</button></div>
-      <div class="modal-body" id="chartBody"></div>
-      <div class="modal-ftr">
-        <button class="btn-primary" onclick="document.getElementById('chartModal').classList.remove('open')">Close</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const COLS = 15, ROWS = 35;
+    const STORAGE_KEY = 'ali_office_excel_pro_v1';
+    const COLS = 12, ROWS = 30;
+
     let bookName = 'Book1';
     let activeTab = 'home';
     let currentZoom = 100;
-    let clipboardVal = '';
+    let showGridlines = true;
+    let freezeRow1 = false;
     let docPassword = '';
-    let historyStack = [];
+    let saveTimer = null;
 
     let sheets = [
       {
         name: 'Sheet1',
-        raw: { A1: 'Item', B1: 'Qty', C1: 'Price', D1: 'Total', A2: 'Laptop', B2: '2', C2: '950', D2: '=B2*C2', A3: 'Mouse', B3: '5', C3: '25', D3: '=B3*C3', A4: 'Sum', D4: '=SUM(D2:D3)' },
-        styles: { A1: { bold: true, bg: '#e6f4ec' }, B1: { bold: true, bg: '#e6f4ec' }, C1: { bold: true, bg: '#e6f4ec' }, D1: { bold: true, bg: '#e6f4ec' }, A4: { bold: true }, D4: { bold: true, fmt: 'currency' } }
+        raw: {
+          A1: 'Item', B1: 'Qty', C1: 'Price', D1: 'Total',
+          A2: 'Laptop', B2: '2', C2: '950', D2: '=B2*C2',
+          A3: 'Mouse', B3: '5', C3: '25', D3: '=B3*C3',
+          A4: 'Keyboard', B4: '3', C4: '60', D4: '=B4*C4',
+          A5: 'Sum', D5: '=SUM(D2:D4)'
+        },
+        styles: {
+          A1: { bold: true, bg: '#e6f4ec', align: 'center' },
+          B1: { bold: true, bg: '#e6f4ec', align: 'center' },
+          C1: { bold: true, bg: '#e6f4ec', align: 'center' },
+          D1: { bold: true, bg: '#e6f4ec', align: 'center' },
+          A5: { bold: true },
+          D5: { bold: true, bg: '#f3f4f6' }
+        }
       },
       { name: 'Sheet2', raw: {}, styles: {} }
     ];
     let activeSheetIdx = 0;
     let selectedCell = 'A1';
-    let filterQuery = '';
+    let clipboardCell = null;
 
     const TABS = [
       { id: 'home', label: 'Home' },
       { id: 'insert', label: 'Insert' },
       { id: 'formulas', label: 'Formulas' },
       { id: 'data', label: 'Data' },
+      { id: 'review', label: 'Review' },
       { id: 'view', label: 'View' }
     ];
 
     function colName(i) { return String.fromCharCode(65 + i); }
-    function parseRef(ref) {
-      const m = ref.match(/^([A-Z]+)(\d+)$/);
-      if (!m) return { col: 0, row: 1 };
-      return { col: m[1].charCodeAt(0) - 65, row: parseInt(m[2], 10) };
-    }
-    function pushUndo() {
-      historyStack.push(JSON.stringify(sheets));
-      if (historyStack.length > 25) historyStack.shift();
-    }
-    function undo() {
-      if (!historyStack.length) return;
-      sheets = JSON.parse(historyStack.pop());
-      if (activeSheetIdx >= sheets.length) activeSheetIdx = 0;
-      renderGrid();
+    function splitRef(ref) {
+      return {
+        col: ref.replace(/\d+/g, ''),
+        colIdx: ref.replace(/\d+/g, '').charCodeAt(0) - 65,
+        row: parseInt(ref.replace(/\D+/g, ''), 10)
+      };
     }
 
     function renderTabs() {
@@ -556,9 +634,8 @@
             <div class="r-items">
               <button class="r-btn big" onclick="pasteCell()"><span class="ico">📋</span>Paste</button>
               <div class="r-col">
-                <button class="r-btn" onclick="copyCell()">📄 Copy</button>
-                <button class="r-btn" onclick="cutCell()">✂ Cut</button>
-                <button class="r-btn" onclick="clearCell()">🧹 Clear</button>
+                <button class="r-btn" onclick="copyCell(true)">✂ Cut</button>
+                <button class="r-btn" onclick="copyCell(false)">📄 Copy</button>
               </div>
             </div>
             <div class="r-label">Clipboard</div>
@@ -567,36 +644,48 @@
             <div class="r-items">
               <div class="r-col">
                 <div class="r-row">
+                  <select class="r-select" onchange="setStyle('font', this.value)">
+                    <option>Segoe UI</option><option>Tahoma</option><option>Arial</option><option>Calibri</option>
+                  </select>
+                  <select class="r-select" onchange="setStyle('size', this.value)">
+                    <option value="11px">11</option><option value="12.5px" selected>12</option><option value="14px">14</option><option value="16px">16</option><option value="18px">18</option>
+                  </select>
+                </div>
+                <div class="r-row">
                   <button class="r-btn" onclick="toggleStyle('bold')"><b>B</b></button>
                   <button class="r-btn" onclick="toggleStyle('italic')"><i>I</i></button>
                   <button class="r-btn" onclick="toggleStyle('underline')"><u>U</u></button>
-                  <input class="r-color" type="color" title="Text Color" onchange="setCellStyle('color', this.value)" />
-                  <input class="r-color" type="color" value="#e6f4ec" title="Fill Color" onchange="setCellStyle('bg', this.value)" />
-                </div>
-                <div class="r-row">
-                  <button class="r-btn" onclick="setCellStyle('align','left')">≡L</button>
-                  <button class="r-btn" onclick="setCellStyle('align','center')">≡C</button>
-                  <button class="r-btn" onclick="setCellStyle('align','right')">≡R</button>
+                  <input class="r-color" type="color" value="#ffff99" title="Fill Color" onchange="setStyle('bg', this.value)" />
+                  <input class="r-color" type="color" value="#111827" title="Text Color" onchange="setStyle('color', this.value)" />
                 </div>
               </div>
             </div>
-            <div class="r-label">Font & Alignment</div>
+            <div class="r-label">Font</div>
           </div>
           <div class="r-group">
             <div class="r-items">
-              <select class="r-select" onchange="setCellStyle('fmt', this.value)">
+              <button class="r-btn" onclick="setStyle('align','left')">≡L</button>
+              <button class="r-btn" onclick="setStyle('align','center')">≡C</button>
+              <button class="r-btn" onclick="setStyle('align','right')">≡R</button>
+            </div>
+            <div class="r-label">Alignment</div>
+          </div>
+          <div class="r-group">
+            <div class="r-items">
+              <select class="r-select" onchange="setStyle('numFmt', this.value)">
                 <option value="general">General</option>
-                <option value="number">1,234.00</option>
-                <option value="currency">$ Currency</option>
-                <option value="percent">% Percent</option>
+                <option value="number">Number (1,234.00)</option>
+                <option value="currency">Currency ($)</option>
+                <option value="percent">Percent (%)</option>
               </select>
             </div>
             <div class="r-label">Number</div>
           </div>
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="insertRow()"><span class="ico">＋</span>Insert Row</button>
-              <button class="r-btn big" onclick="deleteRow()"><span class="ico">−</span>Delete Row</button>
+              <button class="r-btn big" onclick="insertRow()"><span class="ico">＋</span>Ins Row</button>
+              <button class="r-btn big" onclick="deleteRow()"><span class="ico">－</span>Del Row</button>
+              <button class="r-btn big" onclick="clearCell()"><span class="ico">🧹</span>Clear</button>
             </div>
             <div class="r-label">Cells</div>
           </div>
@@ -610,17 +699,10 @@
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="insertRow()"><span class="ico">↕</span>New Row</button>
-              <button class="r-btn big" onclick="addSheet()"><span class="ico">⊞</span>New Sheet</button>
-              <button class="r-btn big" onclick="insertDate()"><span class="ico">📅</span>Date</button>
+              <button class="r-btn big" onclick="openChart()"><span class="ico">📊</span>Column Chart</button>
+              <button class="r-btn big" onclick="addSheet()"><span class="ico">📄</span>New Sheet</button>
             </div>
-            <div class="r-label">Insert</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="showChartModal()"><span class="ico">📊</span>Column Chart</button>
-            </div>
-            <div class="r-label">Charts</div>
+            <div class="r-label">Charts & Sheets</div>
           </div>`;
       } else if (activeTab === 'formulas') {
         p.innerHTML = `
@@ -638,25 +720,34 @@
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="sortByCol(true)"><span class="ico">A↓</span>Sort A→Z</button>
-              <button class="r-btn big" onclick="sortByCol(false)"><span class="ico">Z↓</span>Sort Z→A</button>
-              <button class="r-btn big" onclick="promptFilter()"><span class="ico">🔎</span>Filter</button>
-              <button class="r-btn big" onclick="clearFilter()"><span class="ico">✕</span>Clear</button>
+              <button class="r-btn big" onclick="sortActiveCol(true)"><span class="ico">↓</span>Sort A→Z</button>
+              <button class="r-btn big" onclick="sortActiveCol(false)"><span class="ico">↑</span>Sort Z→A</button>
             </div>
-            <div class="r-label">Sort & Filter</div>
+            <div class="r-label">Sort</div>
           </div>
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="document.getElementById('csvLoader').click()"><span class="ico">⬆</span>Import CSV</button>
+              <button class="r-btn big" onclick="document.getElementById('csvLoader').click()"><span class="ico">📂</span>Import CSV</button>
               <button class="r-btn big" onclick="exportCsv()"><span class="ico">⬇</span>Export CSV</button>
             </div>
-            <div class="r-label">Get & Transform</div>
+            <div class="r-label">CSV Data</div>
+          </div>`;
+      } else if (activeTab === 'review') {
+        p.innerHTML = `
+          <div class="r-group">
+            <div class="r-items">
+              <button class="r-btn big" onclick="openPwdModal()"><span class="ico">🔒</span>Protect</button>
+              <button class="r-btn big" onclick="clearPassword()"><span class="ico">🔓</span>Unprotect</button>
+            </div>
+            <div class="r-label">Protection</div>
           </div>`;
       } else if (activeTab === 'view') {
         p.innerHTML = `
           <div class="r-group">
             <div class="r-items">
-              <button class="r-btn big" onclick="document.getElementById('gridWrap').classList.toggle('no-gridlines')"><span class="ico">▦</span>Gridlines</button>
+              <button class="r-btn big" onclick="showGridlines=!showGridlines;renderGrid()"><span class="ico">⊞</span>Gridlines</button>
+              <button class="r-btn big" onclick="document.getElementById('formulaBar').classList.toggle('hidden')"><span class="ico">fx</span>Formula Bar</button>
+              <button class="r-btn big" onclick="freezeRow1=!freezeRow1;renderGrid()"><span class="ico">❄</span>Freeze Row 1</button>
             </div>
             <div class="r-label">Show</div>
           </div>
@@ -667,40 +758,34 @@
               <button class="r-btn big" onclick="changeZoom(-15)"><span class="ico">➖</span>Zoom Out</button>
             </div>
             <div class="r-label">Zoom</div>
-          </div>
-          <div class="r-group">
-            <div class="r-items">
-              <button class="r-btn big" onclick="toggleDir()"><span class="ico">⇄</span>RTL / LTR</button>
-              <button class="r-btn big" onclick="window.print()"><span class="ico">🖨️</span>Print</button>
-            </div>
-            <div class="r-label">Window</div>
           </div>`;
       }
     }
 
+    // ---------- Formula Engine ----------
     function evalFormula(expr, rawMap, depth = 0) {
-      if (depth > 8) return '#LOOP';
-      if (!expr || typeof expr !== 'string' || !expr.startsWith('=')) return expr ?? '';
-      const body = expr.slice(1).trim().toUpperCase();
+      if (depth > 10) return '#LOOP';
+      if (expr === undefined || expr === null || expr === '') return '';
+      const str = String(expr);
+      if (!str.startsWith('=')) return str;
+      const body = str.slice(1).trim().toUpperCase();
       try {
-        const m = body.match(/^(SUM|AVERAGE|MIN|MAX|COUNT)\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)$/);
-        if (m) {
-          const fn = m[1];
-          const c1 = m[2].charCodeAt(0) - 65, r1 = parseInt(m[3], 10);
-          const c2 = m[4].charCodeAt(0) - 65, r2 = parseInt(m[5], 10);
+        const rangeMatch = body.match(/^(SUM|AVERAGE|MIN|MAX|COUNT)\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)$/);
+        if (rangeMatch) {
+          const fn = rangeMatch[1];
+          const c1 = rangeMatch[2].charCodeAt(0) - 65, r1 = parseInt(rangeMatch[3], 10);
+          const c2 = rangeMatch[4].charCodeAt(0) - 65, r2 = parseInt(rangeMatch[5], 10);
           const vals = [];
           for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
             for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
-              const rawV = rawMap[colName(c) + r];
-              const resolved = evalFormula(rawV, rawMap, depth + 1);
-              const num = parseFloat(resolved);
-              if (!isNaN(num)) vals.push(num);
+              const v = parseFloat(evalFormula(rawMap[colName(c) + r] || '', rawMap, depth + 1));
+              if (!isNaN(v)) vals.push(v);
             }
           }
           if (fn === 'COUNT') return vals.length;
           if (!vals.length) return 0;
-          if (fn === 'SUM') return vals.reduce((a, b) => a + b, 0);
-          if (fn === 'AVERAGE') return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+          if (fn === 'SUM') return +vals.reduce((a, b) => a + b, 0).toFixed(4);
+          if (fn === 'AVERAGE') return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
           if (fn === 'MIN') return Math.min(...vals);
           if (fn === 'MAX') return Math.max(...vals);
         }
@@ -710,7 +795,7 @@
         });
         if (/^[0-9+\-*/().\s]+$/.test(replaced)) {
           const res = Function('"use strict"; return (' + replaced + ')')();
-          return Number.isFinite(res) ? Number(res.toFixed(4)) : '#DIV/0';
+          return Number.isFinite(res) ? +res.toFixed(4) : '#DIV/0';
         }
         return '#ERR';
       } catch {
@@ -728,244 +813,251 @@
       return val;
     }
 
+    // ---------- Grid Render ----------
     function renderGrid() {
       const sheet = sheets[activeSheetIdx];
-      const sel = parseRef(selectedCell);
-      let html = '<thead><tr><th class="row-hdr corner"></th>';
+      const sel = splitRef(selectedCell);
+      const table = document.getElementById('excelTable');
+      table.className = 'excel-table' + (showGridlines ? '' : ' no-grid');
+
+      let html = '<thead><tr><th class="row-hdr corner-hdr"></th>';
       for (let c = 0; c < COLS; c++) {
-        html += `<th class="${c === sel.col ? 'active-hdr' : ''}">${colName(c)}</th>`;
+        html += `<th class="${c === sel.colIdx ? 'active-hdr' : ''}">${colName(c)}</th>`;
       }
       html += '</tr></thead><tbody>';
 
       for (let r = 1; r <= ROWS; r++) {
-        let rowMatches = !filterQuery;
-        let rowHtml = '';
+        html += `<tr class="${freezeRow1 && r === 1 ? 'frozen' : ''}"><th class="row-hdr ${r === sel.row ? 'active-hdr' : ''}">${r}</th>`;
         for (let c = 0; c < COLS; c++) {
           const ref = colName(c) + r;
+          const st = (sheet.styles && sheet.styles[ref]) || {};
           const rawVal = sheet.raw[ref] || '';
           const computed = evalFormula(rawVal, sheet.raw);
-          const st = sheet.styles[ref] || {};
-          const disp = formatDisplay(computed, st.fmt);
-          if (filterQuery && String(disp).toLowerCase().includes(filterQuery.toLowerCase())) rowMatches = true;
+          const disp = formatDisplay(computed, st.numFmt);
           const css = [
             st.bold ? 'font-weight:700' : '',
             st.italic ? 'font-style:italic' : '',
             st.underline ? 'text-decoration:underline' : '',
-            st.color ? `color:${st.color}` : '',
             st.bg ? `background:${st.bg}` : '',
-            st.align ? `text-align:${st.align}` : ''
+            st.color ? `color:${st.color}` : '',
+            st.align ? `text-align:${st.align}` : '',
+            st.font ? `font-family:'${st.font}'` : '',
+            st.size ? `font-size:${st.size}` : ''
           ].filter(Boolean).join(';');
-          rowHtml += `<td contenteditable="true" data-ref="${ref}" style="${css}" class="${ref === selectedCell ? 'selected' : ''}" onclick="selectCell('${ref}')" onblur="commitCell('${ref}', this.innerText)">${disp}</td>`;
+
+          html += `<td contenteditable="true" data-ref="${ref}" class="${ref === selectedCell ? 'selected' : ''}" style="${css}" onclick="selectCell('${ref}')" onfocus="selectCell('${ref}'); this.innerText=sheets[activeSheetIdx].raw['${ref}']||'';" onblur="commitCell('${ref}', this.innerText)">${escapeHtml(disp)}</td>`;
         }
-        html += `<tr class="${rowMatches ? '' : 'hidden-row'}"><th class="row-hdr ${r === sel.row ? 'active-hdr' : ''}">${r}</th>${rowHtml}</tr>`;
+        html += '</tr>';
       }
       html += '</tbody>';
-      document.getElementById('excelTable').innerHTML = html;
+      table.innerHTML = html;
 
       document.getElementById('cellRef').textContent = selectedCell;
       document.getElementById('fxInput').value = sheet.raw[selectedCell] || '';
 
-      document.getElementById('sheetBar').innerHTML =
-        sheets.map((s, i) => `<button class="sheet-tab ${i === activeSheetIdx ? 'active' : ''}" onclick="activeSheetIdx=${i};renderGrid();" ondblclick="renameSheet(${i})">${s.name}</button>`).join('') +
-        `<button class="sheet-tab" title="Add Sheet" onclick="addSheet()">＋</button>`;
-
+      renderSheetBar();
       updateStatus();
+    }
+
+    function renderSheetBar() {
+      const sb = document.getElementById('sheetBar');
+      sb.innerHTML = sheets.map((s, i) => `
+        <button class="sheet-tab ${i === activeSheetIdx ? 'active' : ''}" onclick="activeSheetIdx=${i};selectedCell='A1';renderGrid();" ondblclick="renameSheet(${i})">${escapeHtml(s.name)}</button>
+      `).join('') + `<button class="sheet-tab" title="Add Sheet" onclick="addSheet()">＋</button>`;
     }
 
     function selectCell(ref) {
       selectedCell = ref;
+      document.querySelectorAll('.excel-table td').forEach(td => td.classList.toggle('selected', td.dataset.ref === ref));
       document.getElementById('cellRef').textContent = ref;
       document.getElementById('fxInput').value = sheets[activeSheetIdx].raw[ref] || '';
-      document.querySelectorAll('.excel-table td').forEach(td => td.classList.toggle('selected', td.dataset.ref === ref));
       updateStatus();
     }
 
     function commitCell(ref, text) {
-      const sheet = sheets[activeSheetIdx];
-      const cleaned = text.trim();
-      const prev = sheet.raw[ref] || '';
-      const computedPrev = String(evalFormula(prev, sheet.raw));
-      if (cleaned === computedPrev || cleaned === prev) return;
-      pushUndo();
-      if (cleaned) sheet.raw[ref] = cleaned;
-      else delete sheet.raw[ref];
+      const clean = String(text || '').trim();
+      if (clean) sheets[activeSheetIdx].raw[ref] = clean;
+      else delete sheets[activeSheetIdx].raw[ref];
+      scheduleSave();
       renderGrid();
     }
 
     function applyFormulaBar() {
-      const v = document.getElementById('fxInput').value.trim();
-      pushUndo();
-      if (v) sheets[activeSheetIdx].raw[selectedCell] = v;
-      else delete sheets[activeSheetIdx].raw[selectedCell];
-      renderGrid();
+      commitCell(selectedCell, document.getElementById('fxInput').value);
+    }
+    function cancelFormulaBar() {
+      document.getElementById('fxInput').value = sheets[activeSheetIdx].raw[selectedCell] || '';
     }
 
-    function copyCell() { clipboardVal = sheets[activeSheetIdx].raw[selectedCell] || ''; }
-    function cutCell() { copyCell(); clearCell(); }
-    function pasteCell() {
-      pushUndo();
-      if (clipboardVal) sheets[activeSheetIdx].raw[selectedCell] = clipboardVal;
-      renderGrid();
-    }
-    function clearCell() { pushUndo(); delete sheets[activeSheetIdx].raw[selectedCell]; renderGrid(); }
-
-    function setCellStyle(key, val) {
-      const sheet = sheets[activeSheetIdx];
-      sheet.styles[selectedCell] = sheet.styles[selectedCell] || {};
-      sheet.styles[selectedCell][key] = val;
+    function setStyle(key, val) {
+      const s = sheets[activeSheetIdx];
+      s.styles = s.styles || {};
+      s.styles[selectedCell] = s.styles[selectedCell] || {};
+      s.styles[selectedCell][key] = val;
+      scheduleSave();
       renderGrid();
     }
     function toggleStyle(key) {
-      const sheet = sheets[activeSheetIdx];
-      const st = sheet.styles[selectedCell] || {};
-      st[key] = !st[key];
-      sheet.styles[selectedCell] = st;
+      const s = sheets[activeSheetIdx];
+      s.styles = s.styles || {};
+      const cur = (s.styles[selectedCell] && s.styles[selectedCell][key]) || false;
+      setStyle(key, !cur);
+    }
+
+    function copyCell(isCut) {
+      const s = sheets[activeSheetIdx];
+      clipboardCell = {
+        raw: s.raw[selectedCell] || '',
+        style: s.styles && s.styles[selectedCell] ? { ...s.styles[selectedCell] } : null
+      };
+      if (isCut) {
+        delete s.raw[selectedCell];
+        if (s.styles) delete s.styles[selectedCell];
+        scheduleSave();
+        renderGrid();
+      }
+    }
+    function pasteCell() {
+      if (!clipboardCell) return;
+      const s = sheets[activeSheetIdx];
+      if (clipboardCell.raw) s.raw[selectedCell] = clipboardCell.raw;
+      else delete s.raw[selectedCell];
+      if (clipboardCell.style) {
+        s.styles = s.styles || {};
+        s.styles[selectedCell] = { ...clipboardCell.style };
+      }
+      scheduleSave();
+      renderGrid();
+    }
+    function clearCell() {
+      const s = sheets[activeSheetIdx];
+      delete s.raw[selectedCell];
+      if (s.styles) delete s.styles[selectedCell];
+      scheduleSave();
       renderGrid();
     }
 
     function quickFormula(fn) {
-      const { col, row } = parseRef(selectedCell);
-      const start = Math.max(1, row - 1);
-      pushUndo();
-      sheets[activeSheetIdx].raw[selectedCell] = `=${fn}(${colName(col)}1:${colName(col)}${start})`;
+      const { col, row } = splitRef(selectedCell);
+      const endRow = Math.max(1, row - 1);
+      sheets[activeSheetIdx].raw[selectedCell] = `=${fn}(${col}1:${col}${endRow})`;
+      scheduleSave();
       renderGrid();
     }
 
     function insertRow() {
-      const { row } = parseRef(selectedCell);
-      const sheet = sheets[activeSheetIdx];
-      pushUndo();
+      const { row } = splitRef(selectedCell);
+      const s = sheets[activeSheetIdx];
       const newRaw = {}, newStyles = {};
-      Object.entries(sheet.raw).forEach(([k, v]) => {
-        const p = parseRef(k);
-        newRaw[colName(p.col) + (p.row >= row ? p.row + 1 : p.row)] = v;
+      Object.entries(s.raw).forEach(([k, v]) => {
+        const p = splitRef(k);
+        newRaw[p.row >= row ? p.col + (p.row + 1) : k] = v;
       });
-      Object.entries(sheet.styles).forEach(([k, v]) => {
-        const p = parseRef(k);
-        newStyles[colName(p.col) + (p.row >= row ? p.row + 1 : p.row)] = v;
+      Object.entries(s.styles || {}).forEach(([k, v]) => {
+        const p = splitRef(k);
+        newStyles[p.row >= row ? p.col + (p.row + 1) : k] = v;
       });
-      sheet.raw = newRaw; sheet.styles = newStyles;
-      renderGrid();
+      s.raw = newRaw; s.styles = newStyles;
+      scheduleSave(); renderGrid();
     }
 
     function deleteRow() {
-      const { row } = parseRef(selectedCell);
-      const sheet = sheets[activeSheetIdx];
-      pushUndo();
+      const { row } = splitRef(selectedCell);
+      const s = sheets[activeSheetIdx];
       const newRaw = {}, newStyles = {};
-      Object.entries(sheet.raw).forEach(([k, v]) => {
-        const p = parseRef(k);
+      Object.entries(s.raw).forEach(([k, v]) => {
+        const p = splitRef(k);
         if (p.row === row) return;
-        newRaw[colName(p.col) + (p.row > row ? p.row - 1 : p.row)] = v;
+        newRaw[p.row > row ? p.col + (p.row - 1) : k] = v;
       });
-      Object.entries(sheet.styles).forEach(([k, v]) => {
-        const p = parseRef(k);
+      Object.entries(s.styles || {}).forEach(([k, v]) => {
+        const p = splitRef(k);
         if (p.row === row) return;
-        newStyles[colName(p.col) + (p.row > row ? p.row - 1 : p.row)] = v;
+        newStyles[p.row > row ? p.col + (p.row - 1) : k] = v;
       });
-      sheet.raw = newRaw; sheet.styles = newStyles;
-      renderGrid();
+      s.raw = newRaw; s.styles = newStyles;
+      scheduleSave(); renderGrid();
     }
 
-    function insertDate() {
-      pushUndo();
-      sheets[activeSheetIdx].raw[selectedCell] = new Date().toLocaleDateString();
-      renderGrid();
-    }
-
-    function sortByCol(asc) {
-      const { col } = parseRef(selectedCell);
-      const sheet = sheets[activeSheetIdx];
-      pushUndo();
-      const rows = [];
+    function sortActiveCol(asc) {
+      const { colIdx } = splitRef(selectedCell);
+      const s = sheets[activeSheetIdx];
+      const rowsData = [];
       for (let r = 2; r <= ROWS; r++) {
-        const obj = {};
-        let has = false;
+        const rowVals = [];
+        let hasAny = false;
         for (let c = 0; c < COLS; c++) {
-          const ref = colName(c) + r;
-          if (sheet.raw[ref]) { obj[c] = sheet.raw[ref]; has = true; }
+          const v = s.raw[colName(c) + r] || '';
+          if (v) hasAny = true;
+          rowVals.push(v);
         }
-        if (has) rows.push(obj);
+        if (hasAny) rowsData.push(rowVals);
       }
-      rows.sort((a, b) => {
-        const av = a[col] || '', bv = b[col] || '';
-        const na = parseFloat(av), nb = parseFloat(bv);
-        const cmp = (!isNaN(na) && !isNaN(nb)) ? na - nb : String(av).localeCompare(String(bv));
-        return asc ? cmp : -cmp;
+      rowsData.sort((a, b) => {
+        const va = a[colIdx], vb = b[colIdx];
+        const na = parseFloat(va), nb = parseFloat(vb);
+        if (!isNaN(na) && !isNaN(nb)) return asc ? na - nb : nb - na;
+        return asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
       });
-      const newRaw = {};
-      Object.entries(sheet.raw).forEach(([k, v]) => { if (parseRef(k).row === 1) newRaw[k] = v; });
-      rows.forEach((obj, i) => {
-        Object.entries(obj).forEach(([c, v]) => { newRaw[colName(Number(c)) + (i + 2)] = v; });
+      for (let r = 2; r <= ROWS; r++) {
+        for (let c = 0; c < COLS; c++) delete s.raw[colName(c) + r];
+      }
+      rowsData.forEach((rv, i) => {
+        rv.forEach((v, c) => { if (v) s.raw[colName(c) + (i + 2)] = v; });
       });
-      sheet.raw = newRaw;
-      renderGrid();
+      scheduleSave(); renderGrid();
     }
 
-    function promptFilter() {
-      filterQuery = prompt('Filter rows containing:', filterQuery) || '';
-      renderGrid();
-    }
-    function clearFilter() { filterQuery = ''; renderGrid(); }
-
-    function showChartModal() {
-      const { col } = parseRef(selectedCell);
-      const sheet = sheets[activeSheetIdx];
-      const vals = [];
-      for (let r = 1; r <= ROWS; r++) {
-        const num = parseFloat(evalFormula(sheet.raw[colName(col) + r] || '', sheet.raw));
-        if (!isNaN(num)) vals.push({ label: 'R' + r, val: num });
+    function openChart() {
+      const { col, colIdx } = splitRef(selectedCell);
+      const s = sheets[activeSheetIdx];
+      const data = [];
+      for (let r = 2; r <= ROWS; r++) {
+        const v = parseFloat(evalFormula(s.raw[col + r] || '', s.raw));
+        if (!isNaN(v)) {
+          const lbl = s.raw['A' + r] || ('R' + r);
+          data.push({ lbl, v });
+        }
       }
-      document.getElementById('chartTitle').textContent = `Column ${colName(col)} Chart`;
-      const maxVal = Math.max(1, ...vals.map(v => Math.abs(v.val)));
-      document.getElementById('chartBody').innerHTML = vals.length
-        ? vals.map(v => `
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="width:32px;font-weight:600;">${v.label}</span>
-            <div style="flex:1;background:#e5e7eb;height:18px;border-radius:3px;overflow:hidden;">
-              <div style="width:${(Math.abs(v.val)/maxVal)*100}%;height:100%;background:var(--accent);"></div>
-            </div>
-            <span style="width:64px;text-align:end;">${v.val}</span>
-          </div>`).join('')
-        : '<div>No numeric values found in the selected column.</div>';
+      if (!data.length) { alert('Select a column that contains numbers (rows 2+).'); return; }
+      const maxVal = Math.max(...data.map(d => Math.abs(d.v)), 1);
+      document.getElementById('chartTitle').textContent = `Column ${col} Chart`;
+      document.getElementById('chartBars').innerHTML = data.map(d => `
+        <div class="chart-col">
+          <span class="chart-val">${d.v}</span>
+          <div class="chart-bar" style="height:${Math.max(4, (Math.abs(d.v) / maxVal) * 120)}px"></div>
+          <span class="chart-lbl">${escapeHtml(String(d.lbl).slice(0, 8))}</span>
+        </div>`).join('');
       document.getElementById('chartModal').classList.add('open');
     }
 
     function addSheet() {
       sheets.push({ name: 'Sheet' + (sheets.length + 1), raw: {}, styles: {} });
       activeSheetIdx = sheets.length - 1;
-      renderGrid();
+      selectedCell = 'A1';
+      scheduleSave(); renderGrid();
     }
     function renameSheet(i) {
       const n = prompt('Sheet name:', sheets[i].name);
-      if (n && n.trim()) { sheets[i].name = n.trim(); renderGrid(); }
-    }
-    function renameBook() {
-      const n = prompt('Workbook name:', bookName);
-      if (n && n.trim()) { bookName = n.trim(); document.getElementById('docTitle').textContent = `${bookName} - Excel`; }
-    }
-    function newBook() {
-      pushUndo();
-      sheets = [{ name: 'Sheet1', raw: {}, styles: {} }];
-      activeSheetIdx = 0;
-      renderGrid();
+      if (n && n.trim()) { sheets[i].name = n.trim(); scheduleSave(); renderSheetBar(); }
     }
 
     function updateStatus() {
-      const { col } = parseRef(selectedCell);
-      const sheet = sheets[activeSheetIdx];
+      const s = sheets[activeSheetIdx];
+      const { col } = splitRef(selectedCell);
       const nums = [];
       for (let r = 1; r <= ROWS; r++) {
-        const n = parseFloat(evalFormula(sheet.raw[colName(col) + r] || '', sheet.raw));
-        if (!isNaN(n)) nums.push(n);
+        const v = parseFloat(evalFormula(s.raw[col + r] || '', s.raw));
+        if (!isNaN(v)) nums.push(v);
       }
-      const sum = nums.reduce((a, b) => a + b, 0);
-      const avg = nums.length ? (sum / nums.length).toFixed(2) : 0;
-      document.getElementById('statusLeft').textContent = `Ready  |  ${sheet.name} (${selectedCell})  |  Count: ${nums.length}  |  Sum: ${sum}  |  Avg: ${avg}`;
+      document.getElementById('statusLeft').textContent = `${s.name}  |  Cell ${selectedCell}`;
+      document.getElementById('colStats').textContent = nums.length
+        ? `Col ${col} — Sum: ${+nums.reduce((a,b)=>a+b,0).toFixed(2)}  |  Avg: ${+(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2)}  |  Count: ${nums.length}`
+        : '';
     }
 
     function setZoom(val) {
-      currentZoom = Math.max(60, Math.min(160, parseInt(val, 10)));
+      currentZoom = Math.max(60, Math.min(150, parseInt(val, 10)));
       document.getElementById('zoomSlider').value = currentZoom;
       document.getElementById('zoomLabel').textContent = currentZoom + '%';
       document.getElementById('excelTable').style.transform = `scale(${currentZoom / 100})`;
@@ -977,46 +1069,72 @@
       document.documentElement.dir = isRtl ? 'ltr' : 'rtl';
       document.getElementById('dirBtn').textContent = isRtl ? 'FA / RTL' : 'EN / LTR';
     }
+    function renameBook() {
+      const n = prompt('Workbook name:', bookName);
+      if (n && n.trim()) { bookName = n.trim(); document.getElementById('docTitle').textContent = `${bookName} - Excel`; scheduleSave(); }
+    }
+    function newWorkbook() {
+      if (!confirm('Create a new blank workbook?')) return;
+      sheets = [{ name: 'Sheet1', raw: {}, styles: {} }]; activeSheetIdx = 0; selectedCell = 'A1';
+      scheduleSave(); renderGrid();
+    }
 
+    function exportCsv() {
+      const s = sheets[activeSheetIdx];
+      const rows = [];
+      for (let r = 1; r <= ROWS; r++) {
+        const line = [];
+        for (let c = 0; c < COLS; c++) line.push(`"${String(evalFormula(s.raw[colName(c)+r]||'', s.raw)).replace(/"/g,'""')}"`);
+        rows.push(line.join(','));
+      }
+      download(`${bookName}_${s.name}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+    }
+    function exportJson() {
+      download(`${bookName}.json`, JSON.stringify(sheets, null, 2), 'application/json');
+    }
+    function importCsvFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const raw = {};
+        r.result.split(/\r?\n/).forEach((line, ri) => {
+          if (ri >= ROWS) return;
+          line.split(',').forEach((cell, ci) => {
+            if (ci < COLS && cell.trim()) raw[colName(ci) + (ri + 1)] = cell.trim().replace(/^"|"$/g, '');
+          });
+        });
+        sheets[activeSheetIdx].raw = raw;
+        scheduleSave(); renderGrid();
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    }
     function download(name, content, mime) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([content], { type: mime }));
       a.download = name; a.click(); URL.revokeObjectURL(a.href);
     }
-    function exportCsv() {
-      const sheet = sheets[activeSheetIdx];
-      const rows = [];
-      for (let r = 1; r <= ROWS; r++) {
-        const line = [];
-        for (let c = 0; c < COLS; c++) {
-          const val = evalFormula(sheet.raw[colName(c) + r] || '', sheet.raw);
-          line.push(`"${String(val).replace(/"/g, '""')}"`);
+
+    function scheduleSave() {
+      document.getElementById('saveState').textContent = 'Saving...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ bookName, sheets }));
+          document.getElementById('saveState').textContent = 'Saved';
+        } catch {
+          document.getElementById('saveState').textContent = 'Local';
         }
-        rows.push(line.join(','));
-      }
-      download(`${bookName}_${sheet.name}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+      }, 450);
     }
-    function exportJson() {
-      download(`${bookName}.json`, JSON.stringify(sheets, null, 2), 'application/json');
-    }
-    function openFile(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (file.name.endsWith('.json')) {
-          try { sheets = JSON.parse(reader.result); activeSheetIdx = 0; renderGrid(); } catch {}
-        } else {
-          const raw = {};
-          reader.result.split(/\r?\n/).forEach((line, ri) => {
-            line.split(',').forEach((cell, ci) => {
-              if (ci < COLS && ri < ROWS) raw[colName(ci) + (ri + 1)] = cell.replace(/^"|"$/g, '');
-            });
-          });
-          sheets[activeSheetIdx].raw = raw;
-          renderGrid();
-        }
-      };
-      reader.readAsText(file);
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.bookName) { bookName = data.bookName; document.getElementById('docTitle').textContent = `${bookName} - Excel`; }
+        if (Array.isArray(data.sheets) && data.sheets.length) sheets = data.sheets;
+      } catch {}
     }
 
     function toggleFileMenu(e) { e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
@@ -1033,7 +1151,13 @@
       document.getElementById('pwd1').value = ''; document.getElementById('pwd2').value = '';
       closePwdModal();
     }
+    function clearPassword() { docPassword = ''; document.getElementById('pwdStatus').textContent = 'Unprotected'; }
 
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    loadSaved();
     renderTabs();
     renderRibbon();
     renderGrid();
