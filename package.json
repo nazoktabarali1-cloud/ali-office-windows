@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win nsis --x64"
   },
   "dependencies": {
     "docx": "^8.5.0",
@@ -34,18 +34,22 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    },
-    "portable": {
-      "artifactName": "Ali-Office-Portable-${version}.exe"
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ali Office",
+      "artifactName": "Ali-Office-Setup-${version}.exe"
     }
   }
 }
